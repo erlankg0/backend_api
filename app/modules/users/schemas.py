@@ -1,32 +1,35 @@
-from pydantic import BaseModel, EmailStr
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from datetime import datetime
+
+from app.modules.users.model import Role
 
 
 class UserCreate(BaseModel):
     email: EmailStr
-    password: str
-    firstName: str | None
-    lastName: str | None
-    username: str | None
+    password: str = Field(min_length=8, max_length=128)
+    firstName: Optional[str] = None
+    lastName: Optional[str] = None
+    username: Optional[str] = Field(default=None, min_length=3, max_length=50)
     
 class UserUpdate(BaseModel):
-    firstName: str | None = None
-    lastName: str | None = None
-    username: str | None = None
-    avatar: str | None = None
+    email: Optional[EmailStr] = None
+    firstName: Optional[str] = None
+    lastName: Optional[str] = None
+    username: Optional[str] = Field(default=None, min_length=3, max_length=50)
+    avatar: Optional[str] = None
 
 
 class UserResponse(BaseModel):
     id: str
-    email: EmailStr | None
-    firstName: str | None
-    lastName: str | None
-    username: str | None
-    avatar: str | None
+    email: Optional[EmailStr]
+    firstName: Optional[str]
+    lastName: Optional[str]
+    username: Optional[str]
+    avatar: Optional[str]
     provider: str
-    role: str
+    role: Role
     createdAt: datetime
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = ConfigDict(from_attributes=True)

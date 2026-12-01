@@ -1,5 +1,6 @@
 import enum
-import ulid
+from ulid import ULID
+from typing import Optional
 
 from sqlalchemy import String, Enum, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -13,7 +14,7 @@ class Role(str, enum.Enum):
 
 
 def generate_ulid():
-    return str(ulid.new())
+    return str(ULID())
 
 
 class User(Base):
@@ -25,23 +26,23 @@ class User(Base):
         default=generate_ulid
     )
 
-    email: Mapped[str | None] = mapped_column(
+    email: Mapped[Optional[str]] = mapped_column(
         String,
         unique=True,
         nullable=True
     )
 
-    passwordHash: Mapped[str | None] = mapped_column(
+    passwordHash: Mapped[Optional[str]] = mapped_column(
         String,
         nullable=True
     )
 
-    firstName: Mapped[str | None] = mapped_column(
+    firstName: Mapped[Optional[str]] = mapped_column(
         String,
         nullable=True
     )
 
-    lastName: Mapped[str | None] = mapped_column(
+    lastName: Mapped[Optional[str]] = mapped_column(
         String,
         nullable=True
     )
@@ -58,24 +59,24 @@ class User(Base):
         nullable=False
     )
 
-    avatar: Mapped[str | None] = mapped_column(
+    avatar: Mapped[Optional[str]] = mapped_column(
         String,
         nullable=True
     )
 
-    username: Mapped[str | None] = mapped_column(
-        String,
-        unique=True,
-        nullable=True
-    )
-
-    googleId: Mapped[str | None] = mapped_column(
+    username: Mapped[Optional[str]] = mapped_column(
         String,
         unique=True,
         nullable=True
     )
 
-    telegramId: Mapped[str | None] = mapped_column(
+    googleId: Mapped[Optional[str]] = mapped_column(
+        String,
+        unique=True,
+        nullable=True
+    )
+
+    telegramId: Mapped[Optional[str]] = mapped_column(
         String,
         unique=True,
         nullable=True
@@ -98,3 +99,6 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan"
     )
+
+
+from app.modules.token.model import Token
