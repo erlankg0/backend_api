@@ -1,9 +1,7 @@
 import enum
-
 from sqlalchemy import Enum, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.modules.room.model import Room
 from app.shared import Base, generate_ulid
 
 
@@ -37,6 +35,6 @@ class Request(Base):
     )
 
     rooms: Mapped[list["Room"]] = relationship(
-        secondary="room_amenities",
-        back_populates="amenities",
+        secondary="room_requests",
+        back_populates="requests",
     )

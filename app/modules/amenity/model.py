@@ -3,7 +3,6 @@ import enum
 from sqlalchemy import Enum, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.modules.room.model import Room
 from app.shared import Base, generate_ulid
 
 
@@ -48,10 +47,12 @@ class Amenity(Base):
         primary_key=True,
         default=generate_ulid,
     )
+
     icon: Mapped[AmenityKey] = mapped_column(
         Enum(AmenityKey, name="amenity_key"),
         nullable=False,
     )
+
     title: Mapped[str] = mapped_column(
         String(120),
         unique=True,

@@ -1,14 +1,9 @@
 from datetime import datetime
-from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.shared import Base, generate_ulid
-
-
-if TYPE_CHECKING:
-    from app.modules.users.model import User
 
 
 class Token(Base):

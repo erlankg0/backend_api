@@ -1,20 +1,21 @@
 import enum
+from typing import Optional
 
 from sqlalchemy import (
+    and_,
     CheckConstraint,
     Column,
     Enum,
+    event,
     ForeignKey,
     Index,
     Integer,
     String,
     Table,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
 
-from app.modules.amenity.model import Amenity
-from app.modules.hotel.model import Hotel
-from app.modules.request.model import Request
+from app.modules.file import FileRelation
 from app.shared import Base, generate_ulid
 
 
@@ -76,7 +77,7 @@ class Room(Base):
         unique=False,
         nullable=False,
     )
-    description: Mapped[str | None] = mapped_column(String, nullable=True)
+    description: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     category: Mapped[Category] = mapped_column(
         Enum(Category, name="category"),
         default=Category.ROOM,
@@ -88,6 +89,7 @@ class Room(Base):
         ForeignKey("Hotel.id", ondelete="CASCADE"),
         nullable=False,
     )
+
     hotel: Mapped["Hotel"] = relationship(back_populates="rooms")
 
     max_adults: Mapped[int] = mapped_column(
@@ -124,3 +126,18 @@ class Room(Base):
     requests: Mapped[list["Request"]] = relationship(
         secondary=room_requests, back_populates="rooms"
     )
+
+    file_relations: Mapped[list["FileRelation"]] = relationship(
+        "FileRelation",
+        primaryjoin=lambda: and_(
+            Room.id == foreign(FileRelation.entity_id),
+            FileRelation.entity_type == "Room",
+        ),
+        back_populates="room",
+        cascade="all, delete-orphan",
+    )
+
+
+@event.listens_for(Room.file_relations, "append")
+def _set_room_file_relation_type(room: Room, relation: FileRelation, initiator) -> None:
+    relation.entity_type = "Room"
