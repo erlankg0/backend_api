@@ -18,7 +18,7 @@ def generate_ulid():
 
 
 class User(Base):
-    __tablename__ = "users"
+    __tablename__ = "User"
 
     id: Mapped[str] = mapped_column(
         String(26),
@@ -71,12 +71,6 @@ class User(Base):
     )
 
     googleId: Mapped[Optional[str]] = mapped_column(
-        String,
-        unique=True,
-        nullable=True
-    )
-
-    telegramId: Mapped[Optional[str]] = mapped_column(
         String,
         unique=True,
         nullable=True

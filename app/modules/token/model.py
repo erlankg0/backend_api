@@ -1,4 +1,4 @@
-import ulid
+from ulid import ULID
 
 from datetime import datetime
 
@@ -14,7 +14,7 @@ class Token(Base):
     id: Mapped[str] = mapped_column(
         String(26),
         primary_key=True,
-        default=lambda: str(ulid.new())
+        default=lambda: str(ULID())
     )
 
     refreshToken: Mapped[str] = mapped_column(
@@ -23,13 +23,14 @@ class Token(Base):
         nullable=False
     )
 
-    expiresAt: Mapped[datetime] = mapped_column(
+    expriresAt: Mapped[datetime] = mapped_column(
+        "expriresAt",
         DateTime(timezone=True),
         nullable=False
     )
 
     userId: Mapped[str] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"),
+        ForeignKey("User.id", ondelete="CASCADE"),
         nullable=False
     )
 
