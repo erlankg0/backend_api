@@ -6,6 +6,7 @@ from sqlalchemy import DateTime, Enum, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.shared import Base, generate_ulid
+from app.modules.token import Token
 
 
 class Role(str, enum.Enum):
