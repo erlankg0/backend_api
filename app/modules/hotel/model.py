@@ -2,7 +2,7 @@ from app.shared.database import Base
 from app.shared.lib import generate_ulid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String
-
+from app.modules.operator import operator_hotels
 
 class Hotel(Base):
     __tablename__ = "Hotel"
@@ -28,4 +28,9 @@ class Hotel(Base):
     rooms: Mapped[list["Room"]] = relationship(
         back_populates="hotel",
         cascade="all, delete-orphan",
+    )
+
+    operators: Mapped[list["Operator"]] = relationship(
+        secondary=operator_hotels,
+        back_populates="hotels",
     )

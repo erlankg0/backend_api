@@ -3,9 +3,7 @@ from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import Index, String, UniqueConstraint, ForeignKey, and_, text
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
-
-if TYPE_CHECKING:
-    from app.modules.room.model import Room
+from app.modules.room.model import Room
 
 
 class File(Base):

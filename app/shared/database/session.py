@@ -6,6 +6,7 @@ from app.config import settings
 
 
 engine = create_async_engine(settings.DATABASE_URL, echo=True, pool_pre_ping=True)
+# echo True будет мне показывать все логи в терминале
 
 SessionLocal = async_sessionmaker(
     bind=engine,
