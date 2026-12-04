@@ -1,8 +1,8 @@
 from sqlalchemy import String, Table, Column, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.shared import Base, generate_ulid
-
+from app.shared import Base, TimestampMixin
+from app.modules.hotel import Hotel
 
 operator_hotels = Table(
     "operator_hotel",
@@ -22,14 +22,8 @@ operator_hotels = Table(
 )
 
 
-class Operator(Base):
+class Operator(Base, TimestampMixin):
     __tablename__ = "Operator"
-
-    id: Mapped[str] = mapped_column(
-        String(26),
-        primary_key=True,
-        default=generate_ulid,
-    )
 
     title: Mapped[str] = mapped_column(
         String,

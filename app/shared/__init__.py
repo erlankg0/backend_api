@@ -1,5 +1,5 @@
-from app.shared.database.base import Base
-from app.shared.lib.utlis import generate_ulid
+from .database import Base,  TimestampMixin
+from .lib import generate_ulid
 
 
-__all__ = ["Base", "generate_ulid"]
+__all__ = ["Base", "TimestampMixin", "generate_ulid"]

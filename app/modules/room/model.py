@@ -1,77 +1,34 @@
-import enum
 from typing import Optional
 
 from sqlalchemy import (
     and_,
     CheckConstraint,
-    Column,
     Enum,
     event,
     ForeignKey,
     Index,
     Integer,
     String,
-    Table,
 )
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
 
 from app.modules.file import FileRelation
-from app.shared import Base, generate_ulid
+from app.shared import Base, TimestampMixin
+
+from .enum import Category
+from .room_requests import room_requests
+from .room_amenities import room_amenities
 
 
-class Category(str, enum.Enum):
-    ROOM = "ROOM"
-    SUIT = "SUIT"
-    VILLA = "VILLA"
 
 
-room_amenities = Table(
-    "room_amenities",
-    Base.metadata,
-    Column(
-        "room_id",
-        String(26),
-        ForeignKey("Room.id", ondelete="CASCADE"),
-        primary_key=True,
-    ),
-    Column(
-        "amenity_id",
-        String(26),
-        ForeignKey("Amenity.id", ondelete="CASCADE"),
-        primary_key=True,
-    ),
-)
-
-room_requests = Table(
-    "room_requests",
-    Base.metadata,
-    Column(
-        "room_id",
-        String(26),
-        ForeignKey("Room.id", ondelete="CASCADE"),
-        primary_key=True,
-    ),
-    Column(
-        "request_id",
-        String(26),
-        ForeignKey("Request.id", ondelete="CASCADE"),
-        primary_key=True,
-    ),
-)
-
-
-class Room(Base):
+class Room(Base, TimestampMixin):
     __tablename__ = "Room"
     __table_args__ = (
         CheckConstraint("max_adults >= 1", name="ck_room_max_adults_min"),
         Index("ix_room_hotel_id", "hotel_id"),
     )
 
-    id: Mapped[str] = mapped_column(
-        String(26),
-        primary_key=True,
-        default=generate_ulid,
-    )
     title: Mapped[str] = mapped_column(
         String,
         unique=False,

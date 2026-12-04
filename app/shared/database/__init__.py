@@ -1,4 +1,4 @@
-from app.shared.database.base import Base
+from .base import Base
+from .mixins import TimestampMixin
 
-
-__all__ = ["Base"]
+__all__ = ["Base", "TimestampMixin"]

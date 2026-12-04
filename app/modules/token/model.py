@@ -3,13 +3,10 @@ from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.shared import Base, generate_ulid
+from app.shared import Base, TimestampMixin
 
-
-class Token(Base):
+class Token(Base, TimestampMixin):
     __tablename__ = "Token"
-
-    id: Mapped[str] = mapped_column(String(26), primary_key=True, default=generate_ulid)
 
     refreshToken: Mapped[str] = mapped_column(String, unique=True, nullable=False)
 

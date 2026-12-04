@@ -1,17 +1,12 @@
-from app.shared.database import Base
-from app.shared.lib import generate_ulid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String
-from app.modules.operator import operator_hotels
+from app.modules.operator import operator_hotels, Operator
+from app.modules.room import Room
 
-class Hotel(Base):
+from app.shared import Base, TimestampMixin
+
+class Hotel(Base, TimestampMixin):
     __tablename__ = "Hotel"
-
-    id: Mapped[str] = mapped_column(
-        String(26),
-        primary_key=True,
-        default=generate_ulid
-    )
 
     title: Mapped[str] = mapped_column(
         String,

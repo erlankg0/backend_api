@@ -1,31 +1,14 @@
-import enum
 from sqlalchemy import Enum, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.shared import Base, generate_ulid
+from app.shared import Base
+from app.modules.room import Room
 
-
-class RequestKey(str, enum.Enum):
-    TOWEL = "TOWEL"
-    PILLOW = "PILLOW"
-    WATER = "WATER"
-    CLEANING = "CLEANING"
-    BREAKFAST = "BREAKFAST"
-    ROOM_SERVICE = "ROOM_SERVICE"
-    EXTRA_BED = "EXTRA_BED"
-    BABY_COT = "BABY_COT"
-    TAXI = "TAXI"
-    LATE_CHECKOUT = "LATE_CHECKOUT"
+from .enum import RequestKey
 
 
 class Request(Base):
     __tablename__ = "Request"
-
-    id: Mapped[str] = mapped_column(
-        primary_key=True,
-        default=generate_ulid,
-        nullable=False,
-    )
 
     title: Mapped[str] = mapped_column(String, unique=True, nullable=False)
 

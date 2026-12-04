@@ -1,5 +1,5 @@
-from app.shared import generate_ulid, Base
-from typing import TYPE_CHECKING, Optional
+from app.shared import Base
+from typing import Optional
 
 from sqlalchemy import Index, String, UniqueConstraint, ForeignKey, and_, text
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
@@ -8,12 +8,6 @@ from app.modules.room.model import Room
 
 class File(Base):
     __tablename__ = "File"
-
-    id: Mapped[str] = mapped_column(
-        String(26),
-        primary_key=True,
-        default=generate_ulid,
-    )
 
     public_id: Mapped[str] = mapped_column(
         String,
@@ -40,11 +34,6 @@ class File(Base):
 class FileRelation(Base):
     __tablename__ = "FileRelation"
 
-    id: Mapped[str] = mapped_column(
-        String(26),
-        primary_key=True,
-        default=generate_ulid,
-    )
 
     file_id: Mapped[str] = mapped_column(
         String(26),
