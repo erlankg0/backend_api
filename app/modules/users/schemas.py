@@ -27,17 +27,26 @@ class UserBase(BaseModel):
 class UserLogin(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    email: EmailStr
+    email: EmailStr = Field(
+        description="Email пользователя",
+        examples=["user@gmail.com"],
+    )
     password: str = Field(min_length=6)
 
 
 class UserRegister(UserBase):
-    email: EmailStr
+    email: EmailStr = Field(
+        description="Email пользователя",
+        examples=["user@gmail.com"],
+    )
     password: str = Field(min_length=8, max_length=128)
 
 
 class UserCreate(UserBase):
-    email: EmailStr
+    email: EmailStr = Field(
+        description="Email пользователя",
+        examples=["user@gmail.com"],
+    )
     password: str = Field(min_length=8, max_length=128)
 
 
@@ -47,7 +56,11 @@ class UserUpdate(BaseModel):
         populate_by_name=True,
     )
 
-    email: Optional[EmailStr] = None
+    email: Optional[EmailStr] = Field(
+        description="Email пользователя",
+        examples=["user@gmail.com"],
+    )
+
     first_name: Optional[str] = Field(default=None, alias="firstName")
     last_name: Optional[str] = Field(default=None, alias="lastName")
     username: Optional[str] = Field(default=None, min_length=6, max_length=50)

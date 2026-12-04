@@ -5,6 +5,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.shared import Base, TimestampMixin
 
+
 class Token(Base, TimestampMixin):
     __tablename__ = "Token"
 
