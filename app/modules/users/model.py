@@ -35,7 +35,6 @@ class User(Base,TimestampMixin):
 
     googleId: Mapped[Optional[str]] = mapped_column(String, unique=True, nullable=True)
 
-
     tokens: Mapped[list["Token"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )

@@ -13,7 +13,7 @@ class Request(Base):
     title: Mapped[str] = mapped_column(String, unique=True, nullable=False)
 
     icon: Mapped[RequestKey] = mapped_column(
-        Enum(RequestKey, name="amenity_key"),
+        Enum(RequestKey, name="request_key"),
         nullable=False,
     )
 

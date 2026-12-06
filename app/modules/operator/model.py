@@ -2,7 +2,6 @@ from sqlalchemy import String, Table, Column, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.shared import Base, TimestampMixin
-from app.modules.hotel import Hotel
 
 operator_hotels = Table(
     "operator_hotel",

@@ -3,7 +3,6 @@ from typing import Optional
 
 from sqlalchemy import Index, String, UniqueConstraint, ForeignKey, and_, text
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
-from app.modules.room.model import Room
 
 
 class File(Base):
