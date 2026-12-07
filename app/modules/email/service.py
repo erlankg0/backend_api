@@ -1,19 +1,20 @@
 from typing import Optional
 
 from fastapi import HTTPException
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.shared import BaseResponse
+from app.shared import BaseResponse, BaseService
 
 from .repository import EmailRepository
 from .schemas import EmailCreate
 from .model import Email
 
 
-class EmailService:
+class EmailService(BaseService):
+    emails: EmailRepository
+
     def __init__(self, session: AsyncSession):
-        self.session = session
+        super().__init__(session)
         self.emails = EmailRepository(session)
 
     async def create(self, data: EmailCreate):
@@ -67,18 +68,3 @@ class EmailService:
         if email is None:
             raise HTTPException(status_code=404, detail="Email not found")
         return await self._save(lambda: self.emails.toggle_primary(id=id))
-
-    async def _save(self, operation):
-        try:
-            result = operation()
-            if hasattr(result, '__await__'):
-                result = await result
-            await self.session.commit()
-            await self.session.refresh(result)
-            return result
-        except IntegrityError as exc:
-            await self.session.rollback()
-            raise HTTPException(
-                status_code=409,
-                detail="Email or username is already in use",
-            ) from exc

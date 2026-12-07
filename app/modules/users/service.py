@@ -3,15 +3,18 @@ from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.users.repository import UserRepository
-from app.modules.users.schemas import UserCreate, UserUpdate
+from .repository import UserRepository
+from .schemas import UserCreate, UserUpdate
+from app.shared import BaseService
 
 password_hasher = PasswordHasher()
 
 
-class UserService:
+class UserService(BaseService):
+    users: UserRepository
+
     def __init__(self, session: AsyncSession) -> None:
-        self.session = session
+        super().__init__(session)
         self.users = UserRepository(session)
 
     async def create(self, data: UserCreate):
@@ -59,18 +62,3 @@ class UserService:
         except IntegrityError as exc:
             await self.session.rollback()
             raise HTTPException(status_code=409, detail="User could not be deleted") from exc
-
-    async def _save(self, operation):
-        try:
-            result = operation()
-            if hasattr(result, "__await__"):
-                result = await result
-            await self.session.commit()
-            await self.session.refresh(result)
-            return result
-        except IntegrityError as exc:
-            await self.session.rollback()
-            raise HTTPException(
-                status_code=409,
-                detail="Email or username is already in use",
-            ) from exc

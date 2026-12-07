@@ -20,8 +20,6 @@ from .room_requests import room_requests
 from .room_amenities import room_amenities
 
 
-
-
 class Room(Base, TimestampMixin):
     __tablename__ = "Room"
     __table_args__ = (

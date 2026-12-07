@@ -1,10 +1,11 @@
 from typing import Optional, Sequence
 
 from .schemas import EmailCreate
-from sqlalchemy import select, or_, func
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .model import Email
+
 
 class EmailRepository:
     session: AsyncSession
