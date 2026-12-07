@@ -66,7 +66,7 @@ class EmailService:
         email = await self.emails.get_by_id(id=id)
         if email is None:
             raise HTTPException(status_code=404, detail="Email not found")
-        return await self._save(lambda: self.emails.toggle_primary(id=email.id))
+        return await self._save(lambda: self.emails.toggle_primary(id=id))
 
     async def _save(self, operation):
         try:
