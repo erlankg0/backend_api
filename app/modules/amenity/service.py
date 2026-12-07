@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .repository import AmenityRepository
 from .model import Amenity
 from .schemas import AmenityCreate, AmenityResponse
-from app.shared import BaseResponse, BaseService
+from app.shared import BaseResponse, BaseService, QueryParams
 
 
 class AmenityService(BaseService):
@@ -14,19 +14,30 @@ class AmenityService(BaseService):
         super().__init__(session)
         self.amenities = AmenityRepository(session=session)
 
-    async def list(self, *, page: int, limit: int, title: str | None, room_id: str | None):
-        offset = (page - 1) * limit
-        amenities, total = await self.amenities.list(limit=limit, offset=offset, title=title, room_id=room_id)
+    async def list(self, *, query: QueryParams):
+        page = query.get("page", 1)
+        limit = query.get("limit", 10)
+        title = query.get("title")
+        room_id = query.get("_id")
 
-        return BaseResponse(
+        offset = (page - 1) * limit
+
+        amenities, total = await self.amenities.list(
+            offset=offset,
             limit=limit,
-            page=page,
-            data=amenities,
-            total=total
+            title=title,
+            room_id=room_id,
         )
 
-    async def get(self, id: str) -> BaseResponse[Amenity]:
-        amenity = await self.amenities.get(id=id)
+        return BaseResponse(
+            data=amenities,
+            total=total,
+            limit=limit,
+            page=page,
+        )
+
+    async def get(self, *, _id: str) -> BaseResponse[Amenity]:
+        amenity = await self.amenities.get(_id=_id)
         if amenity is None:
             raise HTTPException(status_code=404, detail="Amenity not found")
         return BaseResponse(
@@ -35,6 +46,12 @@ class AmenityService(BaseService):
 
     async def create(self, *, data: AmenityCreate) -> BaseResponse[AmenityResponse]:
         if await self.amenities.get_by_name(title=data.title):
-            raise HTTPException(status_code=400, detail=f"Amenity: {data.title} already exists")
-        amenity = await self._save(lambda: self.amenities.create(value=data))
+            raise HTTPException(
+                status_code=409,
+                detail=f"Amenity '{data.title}' already exists",
+            )
+
+        amenity = await self._save(
+            lambda: self.amenities.create(value=data)
+        )
         return BaseResponse(data=amenity)

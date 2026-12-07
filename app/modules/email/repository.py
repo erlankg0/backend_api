@@ -1,4 +1,4 @@
-from typing import Optional, Sequence
+from typing import Sequence
 
 from .schemas import EmailCreate
 from sqlalchemy import select, func
@@ -18,9 +18,9 @@ class EmailRepository:
             *,
             offset: int,
             limit: int,
-            email: Optional[str],
-            title: Optional[str],
-            category: Optional[str],
+            email: str | None = None,
+            title: str | None = None,
+            category: str | None = None,
     ) -> tuple[Sequence[Email], int]:
         count_stmt = (
             select(func.count())
@@ -32,6 +32,7 @@ class EmailRepository:
             select(Email)
             .where(Email.is_active.is_(True))
         )
+
 
         if email is not None:
             count_stmt = count_stmt.where(Email.email == email)
@@ -64,13 +65,13 @@ class EmailRepository:
         await self.session.flush()
         return new_email
 
-    async def get_by_id(self, *, id: str) -> Email | None:
-        stmt = select(Email).where(Email.id == id)
+    async def get_by_id(self, *, _id: str) -> Email | None:
+        stmt = select(Email).where(Email.id == _id)
         result = await self.session.scalars(stmt)
         return result.first()
 
-    async def deactivate(self, *, id: str) -> Email | None:
-        email = await self.get_by_id(id=id)
+    async def deactivate(self, *, _id: str) -> Email | None:
+        email = await self.get_by_id(_id=_id)
 
         if email is None:
             return None
@@ -79,8 +80,8 @@ class EmailRepository:
         await self.session.flush()
         return email
 
-    async def toggle_primary(self, *, id: str) -> Email | None:
-        email = await self.get_by_id(id=id)
+    async def toggle_primary(self, *, _id: str) -> Email | None:
+        email = await self.get_by_id(_id=_id)
 
         if email is None:
             return None

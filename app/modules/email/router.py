@@ -1,4 +1,4 @@
-from typing import Annotated, Optional
+from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 from .dependencies import get_email_service
 from .schemas import EmailCreate, EmailResponse
@@ -23,32 +23,38 @@ async def get_all(
         service: EmailServiceDep,
         page: int = Query(default=1, ge=1),
         limit: int = Query(default=100, ge=1, le=100),
-        email: Optional[str] = Query(default=None),
-        title: Optional[str] = Query(default=None),
-        category: Optional[str] = Query(default=None),
+        email: str | None = None,
+        title: str | None = None,
+        category: str | None = None,
 ):
-    return await service.list(page=page, limit=limit, email=email, title=title, category=category)
+    return await service.list(query={
+        "page": page,
+        "limit": limit,
+        "email": email,
+        "title": title,
+        "category": category,
+    })
 
 
-@router.get("/{id}", response_model=BaseResponse[EmailResponse], status_code=status.HTTP_200_OK)
+@router.get("/{_id}", response_model=BaseResponse[EmailResponse], status_code=status.HTTP_200_OK)
 async def get_email(
-        id: str,
+        _id: str,
         service: EmailServiceDep,
 ):
-    return await service.get(id=id)
+    return await service.get(_id=_id)
 
 
-@router.delete("/deactivate/{id}", response_model=BaseResponse[EmailResponse], status_code=status.HTTP_202_ACCEPTED)
+@router.delete("/deactivate/{_id}", response_model=BaseResponse[EmailResponse], status_code=status.HTTP_202_ACCEPTED)
 async def deactivate(
-        id: str,
+        _id: str,
         service: EmailServiceDep,
 ):
-    return await service.deactivate(id=id)
+    return await service.deactivate(_id=_id)
 
 
-@router.post("/toggle/{id}", response_model=BaseResponse[EmailResponse], status_code=status.HTTP_200_OK)
+@router.post("/toggle/{_id}", response_model=BaseResponse[EmailResponse], status_code=status.HTTP_200_OK)
 async def toggle(
-        id: str,
+        _id: str,
         service: EmailServiceDep,
 ):
-    return await service.toggle(id=id)
+    return await service.toggle(_id=_id)

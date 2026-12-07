@@ -1,13 +1,16 @@
-from typing import Optional
-
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.shared import BaseResponse, BaseService
+from app.shared import BaseResponse, BaseService, QueryParams
 
 from .repository import EmailRepository
 from .schemas import EmailCreate
 from .model import Email
+
+
+class EmailQueryParams(QueryParams):
+    email: str | None
+    category: str | None
 
 
 class EmailService(BaseService):
@@ -22,22 +25,20 @@ class EmailService(BaseService):
             raise HTTPException(status_code=400, detail="Email already exists")
         return await self._save(lambda: self.emails.create(data))
 
-    async def get(self, id: str) -> BaseResponse[Email]:
-        email = await self.emails.get_by_id(id=id)
+    async def get(self, _id: str) -> BaseResponse[Email]:
+        email = await self.emails.get_by_id(_id=_id)
         if email is None:
             raise HTTPException(status_code=404, detail="Email not found")
 
         return BaseResponse(data=email)
 
-    async def list(
-            self,
-            *,
-            page: int,
-            limit: int,
-            email: Optional[str],
-            title: Optional[str],
-            category: Optional[str],
-    ):
+    async def list(self, *, query: EmailQueryParams):
+        page = query.get("page", 1)
+        limit = query.get("limit", 10)
+        title = query.get("title")
+        category = query.get("category")
+        email = query.get("email")
+
         offset = (page - 1) * limit
 
         emails, total = await self.emails.list(
@@ -55,16 +56,16 @@ class EmailService(BaseService):
             page=page
         )
 
-    async def deactivate(self, *, id: str) -> BaseResponse[Email]:
-        email = await self.emails.get_by_id(id=id)
+    async def deactivate(self, *, _id: str) -> BaseResponse[Email]:
+        email = await self.emails.get_by_id(_id=_id)
         if email is None:
             raise HTTPException(status_code=404, detail="Email not found")
 
-        await self._save(lambda: self.emails.deactivate(id=id))
+        await self._save(lambda: self.emails.deactivate(_id=_id))
         return BaseResponse(data=email)
 
-    async def toggle(self, *, id: str):
-        email = await self.emails.get_by_id(id=id)
+    async def toggle(self, *, _id: str):
+        email = await self.emails.get_by_id(_id=_id)
         if email is None:
             raise HTTPException(status_code=404, detail="Email not found")
-        return await self._save(lambda: self.emails.toggle_primary(id=id))
+        return await self._save(lambda: self.emails.toggle_primary(_id=_id))

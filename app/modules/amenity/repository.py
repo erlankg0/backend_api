@@ -1,7 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from app.modules.room import Room
+from sqlalchemy.orm import selectinload
 
+from app.modules.room import Room
 from .model import Amenity
 from .schemas import AmenityCreate
 
@@ -12,8 +13,8 @@ class AmenityRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def get(self, *, id: str) -> Amenity | None:
-        stmt = select(Amenity).where(Amenity.id == id)
+    async def get(self, *, _id: str) -> Amenity | None:
+        stmt = select(Amenity).where(Amenity.id == _id)
         result = await self.session.scalars(stmt)
         return result.first()
 
@@ -44,19 +45,20 @@ class AmenityRepository:
         if room_id:
             filters.append(Amenity.rooms.any(Room.id == room_id))
 
-        query = select(Amenity)
-
+        query = (
+            select(Amenity)
+            .options(selectinload(Amenity.rooms))
+            .offset(offset)
+            .limit(limit)
+        )
         count_stmt = select(func.count()).select_from(Amenity)
 
         if filters:
             query = query.where(*filters)
             count_stmt = count_stmt.where(*filters)
 
-        query = query.offset(offset).limit(limit)
-
         result = await self.session.scalars(query)
         amenities = result.all()
-
         total = await self.session.scalar(count_stmt)
 
         return amenities, total or 0

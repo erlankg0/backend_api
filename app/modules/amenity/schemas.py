@@ -30,3 +30,4 @@ class AmenityResponse(BaseModel):
     id: str
     title: str
     icon: str
+    rooms: list[str]

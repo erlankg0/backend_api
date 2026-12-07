@@ -1,6 +1,11 @@
+from typing import TypeVar
+
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+
+CreateSchema = TypeVar("CreateSchema")
+Q = TypeVar("Q")
 
 
 class BaseService:
@@ -8,6 +13,15 @@ class BaseService:
 
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
+
+    async def get(self, *, _id: str):
+        pass
+
+    async def list(self, *, query: Q):
+        raise NotImplementedError
+
+    async def create(self, *, data: CreateSchema):
+        raise NotImplementedError
 
     async def _save(self, operation):
         try:
