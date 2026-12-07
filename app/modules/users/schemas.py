@@ -19,8 +19,8 @@ class UserBase(BaseModel):
         description="Логин должен содержать минимум 6 символов",
     )
 
-    first_name: Optional[str] = Field(default=None, alias="firstName")
-    last_name: Optional[str] = Field(default=None, alias="lastName")
+    firstName: Optional[str] = Field(default=None, alias="firstName")
+    lastName: Optional[str] = Field(default=None, alias="lastName")
     avatar: Optional[str] = None
 
 
@@ -61,8 +61,8 @@ class UserUpdate(BaseModel):
         examples=["user@gmail.com"],
     )
 
-    first_name: Optional[str] = Field(default=None, alias="firstName")
-    last_name: Optional[str] = Field(default=None, alias="lastName")
+    firstName: Optional[str] = Field(default=None, alias="firstName")
+    lastname: Optional[str] = Field(default=None, alias="lastName")
     username: Optional[str] = Field(default=None, min_length=6, max_length=50)
     avatar: Optional[str] = None
 

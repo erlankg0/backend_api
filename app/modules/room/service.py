@@ -7,7 +7,7 @@ from app.modules.room import Room
 from app.shared import BaseResponse, BaseService, QueryParams
 
 from .repository import RelatedEntityNotFound, RoomRepository
-from .schemas import RoomCreate, RoomResponse
+from .schemas import RoomCreate
 
 
 class RoomQueryParams(QueryParams):
@@ -42,9 +42,9 @@ class RoomService(BaseService):
         return BaseResponse(data=room)
 
     async def list(
-        self,
-        *,
-        query: RoomQueryParams,
+            self,
+            *,
+            query: RoomQueryParams,
     ) -> BaseResponse[list[Room]]:
         page = query.get("page", 1)
         limit = query.get("limit", 10)
