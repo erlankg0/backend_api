@@ -6,7 +6,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .model import Email
 
-
 class EmailRepository:
     session: AsyncSession
 
