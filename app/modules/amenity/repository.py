@@ -1,33 +1,20 @@
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 
+from app.shared import BaseRepository
 from app.modules.room import Room
 from .model import Amenity
 from .schemas import AmenityCreate
 
 
-class AmenityRepository:
-    session: AsyncSession
-
-    def __init__(self, session: AsyncSession):
-        self.session = session
-
-    async def get(self, *, _id: str) -> Amenity | None:
-        stmt = select(Amenity).where(Amenity.id == _id)
-        result = await self.session.scalars(stmt)
-        return result.first()
+class AmenityRepository(BaseRepository[Amenity, AmenityCreate]):
+    def __init__(self, session):
+        super().__init__(session, Amenity)
 
     async def get_by_name(self, *, title: str):
         stmt = select(Amenity).where(Amenity.title == title)
         result = await self.session.scalars(stmt)
         return result.first()
-
-    async def create(self, *, value: AmenityCreate) -> Amenity:
-        new_amenity = Amenity(**value.model_dump())
-        self.session.add(new_amenity)
-        await self.session.flush()
-        return new_amenity
 
     async def list(
             self,

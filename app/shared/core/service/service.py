@@ -35,5 +35,5 @@ class BaseService:
             await self.session.rollback()
             raise HTTPException(
                 status_code=409,
-                detail="Email or username is already in use",
+                detail="A record with these values already exists or violates a database constraint",
             ) from exc

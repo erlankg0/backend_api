@@ -1,5 +1,6 @@
 from typing import Sequence
 
+from app.shared import BaseRepository
 from .schemas import EmailCreate
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -7,17 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .model import Email
 
 
-class EmailRepository:
-    session: AsyncSession
-
-    def __init__(self, session: AsyncSession):
-        self.session = session
+class EmailRepository(BaseRepository[Email, EmailCreate]):
+    def __init__(self, session: AsyncSession) -> None:
+        super().__init__(session, Email)
 
     async def list(
             self,
             *,
-            offset: int,
-            limit: int,
+            offset: int = 0,
+            limit: int = 10,
             email: str | None = None,
             title: str | None = None,
             category: str | None = None,
@@ -54,21 +53,13 @@ class EmailRepository:
 
         return result.all(), total or 0
 
-    async def get(self, *, email: str) -> Email | None:
+    async def get_by_email(self, *, email: str) -> Email | None:
         email = select(Email).where(Email.email == email)
         result = await self.session.scalars(email)
         return result.first()
 
-    async def create(self, value: EmailCreate) -> Email:
-        new_email = Email(**value.model_dump())
-        self.session.add(new_email)
-        await self.session.flush()
-        return new_email
-
     async def get_by_id(self, *, _id: str) -> Email | None:
-        stmt = select(Email).where(Email.id == _id)
-        result = await self.session.scalars(stmt)
-        return result.first()
+        return await self.get(_id=_id)
 
     async def deactivate(self, *, _id: str) -> Email | None:
         email = await self.get_by_id(_id=_id)

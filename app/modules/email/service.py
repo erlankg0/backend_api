@@ -21,9 +21,9 @@ class EmailService(BaseService):
         self.emails = EmailRepository(session)
 
     async def create(self, data: EmailCreate):
-        if await self.emails.get(email=str(data.email)):
+        if await self.emails.get_by_email(email=str(data.email)):
             raise HTTPException(status_code=400, detail="Email already exists")
-        return await self._save(lambda: self.emails.create(data))
+        return await self._save(lambda: self.emails.create(value=data))
 
     async def get(self, _id: str) -> BaseResponse[Email]:
         email = await self.emails.get_by_id(_id=_id)

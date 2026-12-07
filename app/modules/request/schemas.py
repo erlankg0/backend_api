@@ -14,13 +14,23 @@ class RequestCreate(BaseModel):
         examples=['Деская кровать', 'плед']
     )
 
-    icon: str = Field(
+    icon: RequestKey = Field(
         description='Иконка',
         examples=[RequestKey.BABY_COT]
     )
 
 
-class RequestResponse(BaseModel):
+class RequestRoomResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     title: str
-    icon: str
+
+
+class RequestResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    title: str
+    icon: RequestKey
+    rooms: list[RequestRoomResponse] = Field(default_factory=list)
