@@ -3,11 +3,10 @@ from typing import NotRequired
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.room import Room
 from app.shared import BaseResponse, BaseService, QueryParams
 
 from .repository import RelatedEntityNotFound, RoomRepository
-from .schemas import RoomCreate
+from .schemas import RoomCreate, RoomResponse
 
 
 class RoomQueryParams(QueryParams):
@@ -19,7 +18,7 @@ class RoomService(BaseService):
         super().__init__(session)
         self.rooms = RoomRepository(session)
 
-    async def create(self, *, data: RoomCreate) -> BaseResponse[Room]:
+    async def create(self, *, data: RoomCreate) -> BaseResponse[RoomResponse]:
         try:
             created = await self._save(
                 lambda: self.rooms.create(value=data)
@@ -35,7 +34,7 @@ class RoomService(BaseService):
             raise HTTPException(status_code=404, detail="Room not found after creation")
         return BaseResponse(data=room)
 
-    async def get(self, *, _id: str) -> BaseResponse[Room]:
+    async def get(self, *, _id: str) -> BaseResponse[RoomResponse]:
         room = await self.rooms.get(_id=_id)
         if room is None:
             raise HTTPException(status_code=404, detail="Room not found")
@@ -45,7 +44,7 @@ class RoomService(BaseService):
             self,
             *,
             query: RoomQueryParams,
-    ) -> BaseResponse[list[Room]]:
+    ) -> BaseResponse[list[RoomResponse]]:
         page = query.get("page", 1)
         limit = query.get("limit", 10)
         title = query.get("title")

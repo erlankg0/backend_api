@@ -1,24 +1,10 @@
-from sqlalchemy import String, Table, Column, ForeignKey
+from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.shared import Base, TimestampMixin
-
-operator_hotels = Table(
-    "operator_hotel",
-    Base.metadata,
-    Column(
-        "hotel_id",
-        String(26),
-        ForeignKey("Hotel.id", ondelete="CASCADE"),
-        primary_key=True,
-    ),
-    Column(
-        "operator_id",
-        String(26),
-        ForeignKey("Operator.id", ondelete="CASCADE"),
-        primary_key=True,
-    ),
-)
+from .operator_hotels import operator_hotels
+from .operator_emails import operator_emails
+from .operator_phones import operator_phones
 
 
 class Operator(Base, TimestampMixin):
@@ -33,4 +19,14 @@ class Operator(Base, TimestampMixin):
     hotels: Mapped[list["Hotel"]] = relationship(
         secondary=operator_hotels,
         back_populates="operators",
+    )
+
+    emails: Mapped[list["Email"]] = relationship(
+        secondary=operator_emails,
+        back_populates='operators'
+    )
+
+    phones: Mapped[list["Phone"]] = relationship(
+        secondary=operator_phones,
+        back_populates='operators'
     )

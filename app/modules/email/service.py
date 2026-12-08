@@ -4,8 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.shared import BaseResponse, BaseService, QueryParams
 
 from .repository import EmailRepository
-from .schemas import EmailCreate
-from .model import Email
+from .schemas import EmailCreate, EmailResponse
 
 
 class EmailQueryParams(QueryParams):
@@ -25,7 +24,7 @@ class EmailService(BaseService):
             raise HTTPException(status_code=400, detail="Email already exists")
         return await self._save(lambda: self.emails.create(value=data))
 
-    async def get(self, _id: str) -> BaseResponse[Email]:
+    async def get(self, _id: str) -> BaseResponse[EmailResponse]:
         email = await self.emails.get_by_id(_id=_id)
         if email is None:
             raise HTTPException(status_code=404, detail="Email not found")
@@ -56,7 +55,7 @@ class EmailService(BaseService):
             page=page
         )
 
-    async def deactivate(self, *, _id: str) -> BaseResponse[Email]:
+    async def deactivate(self, *, _id: str) -> BaseResponse[EmailResponse]:
         email = await self.emails.get_by_id(_id=_id)
         if email is None:
             raise HTTPException(status_code=404, detail="Email not found")

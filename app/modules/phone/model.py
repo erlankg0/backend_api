@@ -1,6 +1,7 @@
 from sqlalchemy import String, Enum, Boolean
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.shared import Base, TimestampMixin
+from app.modules.operator import operator_phones
 
 from .enum import PhoneCategory
 
@@ -36,4 +37,9 @@ class Phone(Base, TimestampMixin):
         Boolean,
         default=False,
         nullable=False
+    )
+
+    operators: Mapped[list["Operator"]] = relationship(
+        secondary=operator_phones,
+        back_populates="phones",
     )

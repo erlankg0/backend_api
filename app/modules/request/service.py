@@ -1,10 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException
 
-from app.modules.request import Request
 from app.shared import BaseService, QueryParams, BaseResponse
 from .repository import RequestRepository
-from .schemas import RequestCreate
+from .schemas import RequestCreate, RequestResponse
 
 
 class RequestService(BaseService):
@@ -14,7 +13,7 @@ class RequestService(BaseService):
         super().__init__(session)
         self.request = RequestRepository(session)
 
-    async def create(self, *, data: RequestCreate) -> BaseResponse[Request]:
+    async def create(self, *, data: RequestCreate) -> BaseResponse[RequestResponse]:
         created = await self._save(
             lambda: self.request.create(value=data)
         )
@@ -23,7 +22,7 @@ class RequestService(BaseService):
             raise HTTPException(status_code=404, detail="Request not found after creation")
         return BaseResponse(data=request)
 
-    async def get(self, *, _id: str) -> BaseResponse[Request]:
+    async def get(self, *, _id: str) -> BaseResponse[RequestResponse]:
         request = await self.request.get(_id=_id)
         if request is None:
             raise HTTPException(status_code=404, detail="Request not found")

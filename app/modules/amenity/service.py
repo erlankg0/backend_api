@@ -2,7 +2,6 @@ from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .repository import AmenityRepository
-from .model import Amenity
 from .schemas import AmenityCreate, AmenityResponse
 from app.shared import BaseResponse, BaseService, QueryParams
 
@@ -36,7 +35,7 @@ class AmenityService(BaseService):
             page=page,
         )
 
-    async def get(self, *, _id: str) -> BaseResponse[Amenity]:
+    async def get(self, *, _id: str) -> BaseResponse[AmenityResponse]:
         amenity = await self.amenities.get(_id=_id)
         if amenity is None:
             raise HTTPException(status_code=404, detail="Amenity not found")
