@@ -1,11 +1,10 @@
 from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 
-from app.shared import BaseRepository, BaseResponse
+from app.shared import BaseRepository
 from app.modules.room import Room
 from .model import Amenity
 from .schemas import AmenityCreate, AmenityResponse
-from ...shared.core.repository.repository import ResponseT
 
 
 class AmenityRepository(BaseRepository[Amenity, AmenityCreate, AmenityResponse]):

@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.modules.agency.router import router as agency_router
 from app.modules.amenity.router import router as amenity_router
 from app.modules.email.router import router as emails_router
 from app.modules.hotel.router import router as hotel_router
@@ -18,3 +19,4 @@ app.include_router(room_router, prefix="/api")
 app.include_router(hotel_router, prefix="/api")
 app.include_router(operator_router, prefix="/api")
 app.include_router(phone_router, prefix="/api")
+app.include_router(agency_router, prefix="/api")

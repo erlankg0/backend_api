@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from pydantic import Field, BaseModel, ConfigDict
 from app.shared import AgencyType, PaymentType, Currency
 from ..operator.schemas import OperatorResponse
@@ -23,11 +25,11 @@ class AgencyCreate(BaseModel):
         max_length=10
     )
 
-    credit_limit: int = Field(
+    credit_limit: Decimal = Field(
         description="Кредитный лимит"
     )
 
-    commission_rate: int = Field(
+    commission_rate: Decimal = Field(
         description="% комиссия с продаж"
     )
 
@@ -77,6 +79,25 @@ class AgencyCreate(BaseModel):
     )
 
 
+class AgencyUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    title: str | None = Field(default=None, min_length=3, max_length=100)
+    code: str | None = Field(default=None, min_length=3, max_length=10)
+    credit_limit: Decimal | None = None
+    commission_rate: Decimal | None = None
+    agencyType: AgencyType | None = None
+    currency: Currency | None = None
+    paymentType: PaymentType | None = None
+    is_blacklist: bool | None = None
+    is_active: bool | None = None
+    is_internet_agency: bool | None = None
+    apply_call_center: bool | None = None
+    apply_online: bool | None = None
+    apply_extra_service: bool | None = None
+    operator_id: str | None = Field(default=None, min_length=26, max_length=26)
+
+
 class AgencyResponse(BaseModel):
     id: str
     title: str
@@ -91,5 +112,5 @@ class AgencyResponse(BaseModel):
     apply_online: bool
     apply_extra_service: bool
     operator: OperatorResponse
-    credit_limit: int
-    commission_rate: int
+    credit_limit: Decimal
+    commission_rate: Decimal
