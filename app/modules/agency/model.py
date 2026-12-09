@@ -1,12 +1,16 @@
 from decimal import Decimal
 
 from app.shared import Base, TimestampMixin, Currency, PaymentType, AgencyType
-from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import String, Numeric, Enum, Boolean
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import String, Numeric, Enum, Boolean, UniqueConstraint, ForeignKey
 
 
 class Agency(Base, TimestampMixin):
     __tablename__ = 'Agency'
+
+    __table_args__ = (
+        UniqueConstraint("operator_id", "title", name="uq_agency_operator_title"),
+    )
 
     title: Mapped[str] = mapped_column(
         String,
@@ -21,15 +25,15 @@ class Agency(Base, TimestampMixin):
     )
 
     credit_limit: Mapped[Decimal] = mapped_column(
-        Numeric(12,2),
+        Numeric(12, 2),
         default=Decimal("0.00"),
-        nullable=False
+        nullable=True
     )
 
     commission_rate: Mapped[Decimal] = mapped_column(
-        Numeric(5,2),
+        Numeric(5, 2),
         default=Decimal('0.00'),
-        nullable=False
+        nullable=True
     )
 
     currency: Mapped[Currency] = mapped_column(
@@ -68,6 +72,28 @@ class Agency(Base, TimestampMixin):
         default=False
     )
 
+    apply_call_center: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
 
+    apply_online: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
 
+    apply_extra_service: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
 
+    operator_id: Mapped[str] = mapped_column(
+        ForeignKey("operators.id", ondelete="CASCADE")
+    )
+
+    operator: Mapped["Operator"] = relationship(
+        back_populates="agencies"
+    )

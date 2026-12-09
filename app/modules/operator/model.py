@@ -30,3 +30,7 @@ class Operator(Base, TimestampMixin):
         secondary=operator_phones,
         back_populates='operators'
     )
+
+    agencies: Mapped[list["Agency"]] = relationship(
+        back_populates="operator"
+    )
