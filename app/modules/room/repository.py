@@ -11,7 +11,7 @@ from app.modules.request.model import Request
 from app.shared import BaseRepository
 
 from .model import Room
-from .schemas import RoomCreate
+from .schemas import RoomCreate, RoomResponse
 
 
 class RelatedEntityNotFound(LookupError):
@@ -21,7 +21,7 @@ class RelatedEntityNotFound(LookupError):
         super().__init__(f"{entity} not found: {', '.join(self.ids)}")
 
 
-class RoomRepository(BaseRepository[Room, RoomCreate]):
+class RoomRepository(BaseRepository[Room, RoomCreate, RoomResponse]):
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session, Room)
 

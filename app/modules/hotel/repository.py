@@ -2,17 +2,18 @@ from sqlalchemy import select, func
 
 from app.shared import BaseRepository
 from .model import Hotel
-from .schemas import HotelCreate
+from .schemas import HotelCreate, HotelResponse
 
 
-class HotelRepository(BaseRepository[Hotel, HotelCreate]):
+class HotelRepository(BaseRepository[Hotel, HotelCreate, HotelResponse]):
     def __init__(self, session):
         super().__init__(session, Hotel)
 
-    async def get_by_name(self, *, title: str):
-        stmt = select(Hotel).where(Hotel.title == title)
-        result = await self.session.scalars(stmt)
-        return result.first()
+    async def create(self, *, value: HotelCreate):
+        hotel = Hotel(**value.model_dump())
+        self.session.add(hotel)
+        await self.session.flush()
+        return hotel
 
     async def list(
             self,

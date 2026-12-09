@@ -20,17 +20,10 @@ class RequestCreate(BaseModel):
     )
 
 
-class RequestRoomResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: str
-    title: str
-
-
 class RequestResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
     title: str
     icon: RequestKey
-    rooms: list[RequestRoomResponse] = Field(default_factory=list)
+    rooms: list[str]

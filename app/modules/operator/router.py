@@ -28,7 +28,8 @@ async def get_all(
     return await service.list(query={
         "limit": limit,
         "title": title,
-        "page": page
+        "page": page,
+        "_id": None,
     })
 
 

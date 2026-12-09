@@ -13,20 +13,23 @@ class RequestService(BaseService):
         super().__init__(session)
         self.request = RequestRepository(session)
 
-    async def create(self, *, data: RequestCreate) -> BaseResponse[RequestResponse]:
-        created = await self._save(
-            lambda: self.request.create(value=data)
+    async def create(self, *, data: RequestCreate):
+        if await self.request.get_by_name(title=data.title):
+            raise HTTPException(
+                status_code=409,
+                detail=f"Request '{data.title}' already exists",
+            )
+        request = await self._save(lambda: self.request.create(value=data))
+        # The create payload doesn't attach rooms. Build the response explicitly
+        # so Pydantic doesn't access the expired ORM relationship after refresh.
+        return BaseResponse(
+            data=RequestResponse(
+                id=request.id,
+                title=request.title,
+                icon=request.icon,
+                rooms=[],
+            )
         )
-        request = await self.request.get(_id=created.id)
-        if request is None:
-            raise HTTPException(status_code=404, detail="Request not found after creation")
-        return BaseResponse(data=request)
-
-    async def get(self, *, _id: str) -> BaseResponse[RequestResponse]:
-        request = await self.request.get(_id=_id)
-        if request is None:
-            raise HTTPException(status_code=404, detail="Request not found")
-        return BaseResponse(data=request)
 
     async def list(self, *, query: QueryParams):
         page = query.get("page", 1)

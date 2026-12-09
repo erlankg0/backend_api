@@ -1,11 +1,11 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.shared import BaseRepository
-from .schemas import AgencyCreate
+from .schemas import AgencyCreate, AgencyResponse
 from .model import Agency
 
 
-class AgencyRepository(BaseRepository[Agency, AgencyCreate]):
+class AgencyRepository(BaseRepository[Agency, AgencyCreate, AgencyResponse]):
     session: AsyncSession
 
     def __init__(self, session: AsyncSession):
@@ -26,5 +26,5 @@ class AgencyRepository(BaseRepository[Agency, AgencyCreate]):
             currency: str | None = None,
             credit_limit: int | None = None,
             commission_rate: int | None = None
-    ) -> tuple[list[Agency], int]:
+    ) -> tuple[list[AgencyResponse], int]:
         pass

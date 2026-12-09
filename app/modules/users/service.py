@@ -5,24 +5,23 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .repository import UserRepository
 from .schemas import UserCreate, UserUpdate
-from app.shared import BaseService
 
 password_hasher = PasswordHasher()
 
 
-class UserService(BaseService):
+class UserService:
     users: UserRepository
+    session: AsyncSession
 
     def __init__(self, session: AsyncSession) -> None:
-        super().__init__(session)
-        self.users = UserRepository(session)
+        self.users = UserRepository(session=session)
+        self.session = session
 
     async def create(self, data: UserCreate):
         if await self.users.get_by_email(str(data.email)):
             raise HTTPException(status_code=409, detail="Email is already registered")
         if data.username and await self.users.get_by_username(data.username):
             raise HTTPException(status_code=409, detail="Username is already taken")
-
         values = data.model_dump(exclude={"password"})
         values["email"] = str(data.email)
         values["passwordHash"] = password_hasher.hash(data.password)
@@ -62,3 +61,18 @@ class UserService(BaseService):
         except IntegrityError as exc:
             await self.session.rollback()
             raise HTTPException(status_code=409, detail="User could not be deleted") from exc
+
+    async def _save(self, operation):
+        try:
+            result = operation()
+            if hasattr(result, "__await__"):
+                result = await result
+            await self.session.commit()
+            await self.session.refresh(result)
+            return result
+        except IntegrityError as exc:
+            await self.session.rollback()
+            raise HTTPException(
+                status_code=409,
+                detail="A record with these values already exists or violates a database constraint",
+            ) from exc

@@ -5,9 +5,9 @@ operator_phones = Table(
     "operator_phones",
     Base.metadata,
     Column(
-        "email_id",
+        "phone_id",
         String(26),
-        ForeignKey('Email.id', ondelete="CASCADE"),
+        ForeignKey('Phone.id', ondelete="CASCADE"),
         primary_key=True,
         nullable=False
     ),

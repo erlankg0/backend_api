@@ -9,12 +9,12 @@ class EmailCreate(BaseModel):
         extra="ignore",
         populate_by_name=True,
     )
-    
+
     email: EmailStr = Field(
         description="Email пользователя",
         examples=["user@gmail.com"],
     )
-    
+
     title: str = Field(
         min_length=2,
         max_length=100,
@@ -27,12 +27,12 @@ class EmailCreate(BaseModel):
         description="Категория электронной почты",
         examples=[EmailCategory.GENERAL],
     )
-    
+
     is_primary: Optional[bool] = Field(
         default=False,
         description="Является ли почта основной",
     )
-    
+
 
 class EmailUpdate(BaseModel):
     model_config = ConfigDict(
@@ -52,12 +52,14 @@ class EmailUpdate(BaseModel):
     category: Optional[EmailCategory] = None
 
 class EmailResponse(BaseModel):
-    
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
+    title: str
     email: EmailStr
     category: EmailCategory
     is_primary: bool
     is_active: bool
     created_at: datetime
     updated_at: datetime
-  
+

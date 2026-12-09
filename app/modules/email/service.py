@@ -21,8 +21,9 @@ class EmailService(BaseService):
 
     async def create(self, data: EmailCreate):
         if await self.emails.get_by_email(email=str(data.email)):
-            raise HTTPException(status_code=400, detail="Email already exists")
-        return await self._save(lambda: self.emails.create(value=data))
+            raise HTTPException(status_code=409, detail="Email already exists")
+        email = await self._save(lambda: self.emails.create(value=data))
+        return BaseResponse(data=EmailResponse.model_validate(email))
 
     async def get(self, _id: str) -> BaseResponse[EmailResponse]:
         email = await self.emails.get_by_id(_id=_id)
@@ -67,4 +68,5 @@ class EmailService(BaseService):
         email = await self.emails.get_by_id(_id=_id)
         if email is None:
             raise HTTPException(status_code=404, detail="Email not found")
-        return await self._save(lambda: self.emails.toggle_primary(_id=_id))
+        updated = await self._save(lambda: self.emails.toggle_primary(_id=_id))
+        return BaseResponse(data=updated)

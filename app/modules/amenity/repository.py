@@ -1,18 +1,23 @@
 from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 
-from app.shared import BaseRepository
+from app.shared import BaseRepository, BaseResponse
 from app.modules.room import Room
 from .model import Amenity
-from .schemas import AmenityCreate
+from .schemas import AmenityCreate, AmenityResponse
+from ...shared.core.repository.repository import ResponseT
 
 
-class AmenityRepository(BaseRepository[Amenity, AmenityCreate]):
+class AmenityRepository(BaseRepository[Amenity, AmenityCreate, AmenityResponse]):
     def __init__(self, session):
         super().__init__(session, Amenity)
 
-    async def get_by_name(self, *, title: str):
-        stmt = select(Amenity).where(Amenity.title == title)
+    async def get(self, *, _id: str):
+        stmt = (
+            select(Amenity)
+            .options(selectinload(Amenity.rooms))
+            .where(Amenity.id == _id)
+        )
         result = await self.session.scalars(stmt)
         return result.first()
 

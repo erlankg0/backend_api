@@ -77,7 +77,7 @@ class AgencyCreate(BaseModel):
     )
 
 
-class AgencyResponse:
+class AgencyResponse(BaseModel):
     id: str
     title: str
     code: str

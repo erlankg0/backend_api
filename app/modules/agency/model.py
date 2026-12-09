@@ -90,10 +90,9 @@ class Agency(Base, TimestampMixin):
         default=False
     )
 
-    operator_id: Mapped[str] = mapped_column(
-        ForeignKey("operators.id", ondelete="CASCADE")
-    )
 
-    operator: Mapped["Operator"] = relationship(
-        back_populates="agencies"
+    operator_id: Mapped[str] = mapped_column(
+        ForeignKey("Operator.id", ondelete="CASCADE"),
+        nullable=False,
     )
+    operator: Mapped["Operator"] = relationship(back_populates="agencies")

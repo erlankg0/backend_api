@@ -35,7 +35,7 @@ class Phone(Base, TimestampMixin):
         
     is_active: Mapped[bool] = mapped_column(
         Boolean,
-        default=False,
+        default=True,
         nullable=False
     )
 

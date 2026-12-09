@@ -1,14 +1,12 @@
-from typing import Sequence
-
 from app.shared import BaseRepository
-from .schemas import EmailCreate
+from .schemas import EmailCreate, EmailResponse
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .model import Email
 
 
-class EmailRepository(BaseRepository[Email, EmailCreate]):
+class EmailRepository(BaseRepository[Email, EmailCreate, EmailResponse]):
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session, Email)
 
@@ -20,7 +18,7 @@ class EmailRepository(BaseRepository[Email, EmailCreate]):
             email: str | None = None,
             title: str | None = None,
             category: str | None = None,
-    ) -> tuple[Sequence[Email], int]:
+    ):
         count_stmt = (
             select(func.count())
             .select_from(Email)
@@ -31,7 +29,6 @@ class EmailRepository(BaseRepository[Email, EmailCreate]):
             select(Email)
             .where(Email.is_active.is_(True))
         )
-
 
         if email is not None:
             count_stmt = count_stmt.where(Email.email == email)
@@ -54,14 +51,14 @@ class EmailRepository(BaseRepository[Email, EmailCreate]):
         return result.all(), total or 0
 
     async def get_by_email(self, *, email: str) -> Email | None:
-        email = select(Email).where(Email.email == email)
-        result = await self.session.scalars(email)
+        statement = select(Email).where(Email.email == email)
+        result = await self.session.scalars(statement)
         return result.first()
 
-    async def get_by_id(self, *, _id: str) -> Email | None:
+    async def get_by_id(self, *, _id: str) -> EmailResponse | None:
         return await self.get(_id=_id)
 
-    async def deactivate(self, *, _id: str) -> Email | None:
+    async def deactivate(self, *, _id: str) -> EmailResponse | None:
         email = await self.get_by_id(_id=_id)
 
         if email is None:
@@ -71,7 +68,7 @@ class EmailRepository(BaseRepository[Email, EmailCreate]):
         await self.session.flush()
         return email
 
-    async def toggle_primary(self, *, _id: str) -> Email | None:
+    async def toggle_primary(self, *, _id: str) -> EmailResponse | None:
         email = await self.get_by_id(_id=_id)
 
         if email is None:

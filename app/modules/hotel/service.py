@@ -1,7 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.shared import BaseService, QueryParams, BaseResponse
 from .repository import HotelRepository
-from .schemas import HotelResponse
+from .schemas import HotelResponse, HotelCreate
+from fastapi import HTTPException
 
 
 class HotelService(BaseService):
@@ -10,6 +11,23 @@ class HotelService(BaseService):
     def __init__(self, session: AsyncSession):
         super().__init__(session)
         self.hotels = HotelRepository(session=session)
+
+    async def create(self, *, data: HotelCreate):
+        if await self.hotels.get_by_name(title=data.title):
+            raise HTTPException(
+                status_code=409,
+                detail=f"Hotel '{data.title}' already exists",
+            )
+        hotel = await self._save(lambda: self.hotels.create(value=data))
+        return BaseResponse(
+            data=HotelResponse(
+                id=hotel.id,
+                title=hotel.title,
+                description=hotel.description,
+                rooms=[],
+                operators=[],
+            ),
+        )
 
     async def list(self, *, query: QueryParams) -> BaseResponse[list[HotelResponse]]:
         page = query.get("page", 1)

@@ -3,10 +3,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.shared import BaseRepository
 from .model import Operator
-from .schemas import OperatorCreate
+from .schemas import OperatorCreate, OperatorResponse
 
 
-class OperatorRepository(BaseRepository[Operator, OperatorCreate]):
+class OperatorRepository(BaseRepository[Operator, OperatorCreate, OperatorResponse]):
     session: AsyncSession
 
     def __init__(self, session: AsyncSession):

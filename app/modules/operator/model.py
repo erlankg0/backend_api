@@ -1,6 +1,7 @@
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.modules.agency.model import Agency
 from app.shared import Base, TimestampMixin
 from .operator_hotels import operator_hotels
 from .operator_emails import operator_emails
@@ -31,6 +32,4 @@ class Operator(Base, TimestampMixin):
         back_populates='operators'
     )
 
-    agencies: Mapped[list["Agency"]] = relationship(
-        back_populates="operator"
-    )
+    agencies: Mapped[list["Agency"]] = relationship(Agency, back_populates="operator")

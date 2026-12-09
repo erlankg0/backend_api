@@ -1,13 +1,4 @@
-from typing import Annotated
-
-from fastapi import Depends
-from sqlalchemy.ext.asyncio import AsyncSession
-
+from app.shared import service_provider
 from .service import HotelService
-from app.shared.database.session import get_session
 
-
-def get_hotel_service(
-        session: Annotated[AsyncSession, Depends(get_session)],
-) -> HotelService:
-    return HotelService(session)
+get_hotel_service = service_provider(HotelService)

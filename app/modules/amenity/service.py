@@ -35,13 +35,11 @@ class AmenityService(BaseService):
             page=page,
         )
 
-    async def get(self, *, _id: str) -> BaseResponse[AmenityResponse]:
+    async def get(self, *, _id: str) -> BaseResponse[BaseResponse[AmenityResponse]]:
         amenity = await self.amenities.get(_id=_id)
         if amenity is None:
             raise HTTPException(status_code=404, detail="Amenity not found")
-        return BaseResponse(
-            data=amenity
-        )
+        return BaseResponse(data=amenity)
 
     async def create(self, *, data: AmenityCreate) -> BaseResponse[AmenityResponse]:
         if await self.amenities.get_by_name(title=data.title):
@@ -53,4 +51,11 @@ class AmenityService(BaseService):
         amenity = await self._save(
             lambda: self.amenities.create(value=data)
         )
-        return BaseResponse(data=amenity)
+        return BaseResponse(
+            data=AmenityResponse(
+                id=amenity.id,
+                title=amenity.title,
+                icon=amenity.icon,
+                rooms=[],
+            )
+        )

@@ -5,27 +5,19 @@ from sqlalchemy.orm import selectinload
 from app.shared import BaseRepository
 from app.modules.room import Room
 from .model import Request
-from .schemas import RequestCreate
+from .schemas import RequestCreate, RequestResponse
 
 
-class RequestRepository(BaseRepository[Request, RequestCreate]):
+class RequestRepository(BaseRepository[Request, RequestCreate, RequestResponse]):
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session, Request)
 
-    async def get(self, *, _id: str) -> Request | None:
-        statement = (
-            select(Request)
-            .options(selectinload(Request.rooms))
-            .where(Request.id == _id)
-        )
-        result = await self.session.scalars(statement)
-        return result.first()
-
     async def create(self, *, value: RequestCreate) -> Request:
-        new_request = Request(**value.model_dump(), rooms=[])
-        self.session.add(new_request)
+        request = Request(**value.model_dump())
+        request.rooms = []
+        self.session.add(request)
         await self.session.flush()
-        return new_request
+        return request
 
     async def list(
             self,
@@ -40,7 +32,7 @@ class RequestRepository(BaseRepository[Request, RequestCreate]):
         if title:
             filters.append(Request.title.ilike(f"%{title}%"))
 
-        if room_id:
+        if room_id is not None:
             filters.append(Request.rooms.any(Room.id == room_id))
 
         query = (

@@ -1,12 +1,13 @@
 from fastapi import FastAPI
 
-from app.modules.amenity import router as amenity_router
-from app.modules.email import router as emails_router
+from app.modules.amenity.router import router as amenity_router
+from app.modules.email.router import router as emails_router
 from app.modules.hotel.router import router as hotel_router
-from app.modules.request import router as request_router
+from app.modules.request.router import router as request_router
 from app.modules.room.router import router as room_router
 from app.modules.users import router as users_router
-from app.modules.operator import router as operator_router
+from app.modules.operator.router import router as operator_router
+from app.modules.phone.router import router as phone_router
 
 app = FastAPI()
 app.include_router(users_router, prefix="/api")
@@ -16,3 +17,4 @@ app.include_router(request_router, prefix="/api")
 app.include_router(room_router, prefix="/api")
 app.include_router(hotel_router, prefix="/api")
 app.include_router(operator_router, prefix="/api")
+app.include_router(phone_router, prefix="/api")
