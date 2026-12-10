@@ -1,4 +1,4 @@
-from app.shared import BaseRepository
+from app.shared import BaseRepository, BaseResponse
 from .schemas import EmailCreate, EmailResponse
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -53,9 +53,9 @@ class EmailRepository(BaseRepository[Email, EmailCreate, EmailResponse]):
     async def get_by_email(self, *, email: str) -> Email | None:
         statement = select(Email).where(Email.email == email)
         result = await self.session.scalars(statement)
-        return result.first()
+        return result.one_or_none()
 
-    async def get_by_id(self, *, _id: str) -> EmailResponse | None:
+    async def get_by_id(self, *, _id: str) -> BaseResponse[EmailResponse] | None:
         return await self.get(_id=_id)
 
     async def deactivate(self, *, _id: str) -> EmailResponse | None:
@@ -64,9 +64,10 @@ class EmailRepository(BaseRepository[Email, EmailCreate, EmailResponse]):
         if email is None:
             return None
 
-        email.is_active = not email.is_active
+        email.data.is_active = False
+        self.session.add(email)
         await self.session.flush()
-        return email
+        return email.data
 
     async def toggle_primary(self, *, _id: str) -> EmailResponse | None:
         email = await self.get_by_id(_id=_id)

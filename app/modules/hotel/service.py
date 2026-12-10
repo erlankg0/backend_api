@@ -12,6 +12,16 @@ class HotelService(BaseService):
         super().__init__(session)
         self.hotels = HotelRepository(session=session)
 
+    @staticmethod
+    def _to_response(hotel) -> HotelResponse:
+        return HotelResponse(
+            id=hotel.id,
+            title=hotel.title,
+            description=hotel.description,
+            rooms=[room.id for room in hotel.rooms],
+            operators=[operator.id for operator in hotel.operators],
+        )
+
     async def create(self, *, data: HotelCreate):
         if await self.hotels.get_by_name(title=data.title):
             raise HTTPException(
@@ -28,6 +38,12 @@ class HotelService(BaseService):
                 operators=[],
             ),
         )
+
+    async def get(self, *, _id: str):
+        hotel = await self.hotels.get(_id=_id)
+        if hotel is None:
+            raise HTTPException(status_code=404, detail="Hotel not found")
+        return BaseResponse(data=hotel)
 
     async def list(self, *, query: QueryParams) -> BaseResponse[list[HotelResponse]]:
         page = query.get("page", 1)

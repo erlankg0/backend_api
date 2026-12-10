@@ -9,8 +9,9 @@ from typing import Optional
 class UserBase(BaseModel):
     model_config = ConfigDict(
         str_strip_whitespace=True,
-        extra="ignore",
-        populate_by_name=True,
+        extra="forbid",
+        validate_by_name=True,
+        validate_by_alias=True,
     )
 
     username: str = Field(
@@ -53,7 +54,9 @@ class UserCreate(UserBase):
 class UserUpdate(BaseModel):
     model_config = ConfigDict(
         str_strip_whitespace=True,
-        populate_by_name=True,
+        extra="forbid",
+        validate_by_name=True,
+        validate_by_alias=True,
     )
 
     email: Optional[EmailStr] = Field(
@@ -68,11 +71,6 @@ class UserUpdate(BaseModel):
 
 
 class UserResponse(BaseModel):
-    model_config = ConfigDict(
-        from_attributes=True,
-        populate_by_name=True,
-    )
-
     id: str
     email: Optional[EmailStr] = None
     username: Optional[str] = None

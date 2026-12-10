@@ -33,6 +33,7 @@ async def get_all(
         "email": email,
         "title": title,
         "category": category,
+        "_id": None
     })
 
 

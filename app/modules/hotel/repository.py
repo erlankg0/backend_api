@@ -1,4 +1,5 @@
 from sqlalchemy import select, func
+from sqlalchemy.orm import selectinload
 
 from app.shared import BaseRepository
 from .model import Hotel
@@ -27,13 +28,32 @@ class HotelRepository(BaseRepository[Hotel, HotelCreate, HotelResponse]):
         if title:
             filters.append(Hotel.title.ilike(f"%{title}%"))
 
-        count_stmt = select(func.count()).select_from(Hotel)
+        query = select(Hotel).options(
+            selectinload(Hotel.rooms),
+            selectinload(Hotel.operators),
+        ).where(*filters)
 
-        if filters:
-            count_stmt = count_stmt.where(*filters)
+        count_stmt = (
+            select(func.count())
+            .select_from(Hotel)
+            .where(*filters)
+        )
 
-        result = await self.session.scalars(*filters, offset=offset, limit=limit)
-        hotels = result.all()
+        query = query.offset(offset).limit(limit)
+
+        result = await self.session.scalars(query)
         total = await self.session.scalar(count_stmt)
 
-        return hotels, total or 0
+        return result.all(), total or 0
+
+    async def get(self, *, _id: str):
+        query = (
+            select(Hotel)
+            .options(
+                selectinload(Hotel.rooms),
+                selectinload(Hotel.operators),
+            )
+            .where(Hotel.id == _id)
+        )
+        result = await self.session.scalars(query)
+        return result.first()

@@ -5,8 +5,9 @@ from .enum import AmenityKey
 class AmenityCreate(BaseModel):
     model_config = ConfigDict(
         str_strip_whitespace=True,
-        extra="ignore",
-        populate_by_name=True,
+        extra="forbid",
+        validate_by_name=True,
+        validate_by_alias=True,
     )
 
     icon: str = Field(
@@ -22,11 +23,6 @@ class AmenityCreate(BaseModel):
 
 
 class AmenityResponse(BaseModel):
-    model_config = ConfigDict(
-        str_strip_whitespace=True,
-        from_attributes=True,
-    )
-
     id: str
     title: str
     icon: str

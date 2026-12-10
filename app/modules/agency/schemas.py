@@ -8,10 +8,10 @@ from ..operator.schemas import OperatorResponse
 class AgencyCreate(BaseModel):
     model_config = ConfigDict(
         str_strip_whitespace=True,
-        extra="ignore",
-        populate_by_name=True,
+        extra="forbid",
+        validate_by_name=True,
+        validate_by_alias=True,
     )
-
     title: str = Field(
         description="Названия Агенство",
         min_length=3,
@@ -76,7 +76,12 @@ class AgencyCreate(BaseModel):
 
 
 class AgencyUpdate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid",
+        validate_by_name=True,
+        validate_by_alias=True,
+    )
 
     title: str | None = Field(default=None, min_length=3, max_length=100)
     code: str | None = Field(default=None, min_length=3, max_length=10)

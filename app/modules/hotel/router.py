@@ -24,13 +24,12 @@ async def get_all(
         page: int = Query(default=1, ge=1),
         limit: int = Query(default=100, ge=1, le=100),
         title: str | None = Query(default=None),
-        room_id: str | None = Query(default=None)
 ):
     return await service.list(query={
         "limit": limit,
         "title": title,
-        "_id": room_id,
-        "page": page
+        "page": page,
+        "_id": None
     })
 
 

@@ -14,12 +14,12 @@ class PhoneRepository(BaseRepository[Phone, PhoneCreate, PhoneResponse]):
     async def get_by_name(self, title: str) -> Phone | None:
         phone = select(Phone).where(Phone.title == title)
         result = await self.session.scalars(phone)
-        return result.first()
+        return result.one_or_none()
 
     async def get_by_phone(self, phone: str) -> Phone | None:
         statement = select(Phone).where(Phone.phone == phone)
         result = await self.session.scalars(statement)
-        return result.first()
+        return result.one_or_none()
 
     async def list(
             self,

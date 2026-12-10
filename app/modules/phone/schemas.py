@@ -5,8 +5,9 @@ from .enum import PhoneCategory
 class PhoneCreate(BaseModel):
     model_config = ConfigDict(
         str_strip_whitespace=True,
-        extra="ignore",
-        populate_by_name=True,
+        extra="forbid",
+        validate_by_name=True,
+        validate_by_alias=True,
     )
 
     title: str = Field(
@@ -37,11 +38,6 @@ class PhoneCreate(BaseModel):
 
 
 class PhoneResponse(BaseModel):
-    model_config = ConfigDict(
-        str_strip_whitespace=True,
-        extra="ignore",
-        populate_by_name=True,
-    )
     id: str
     title: str
     category: PhoneCategory

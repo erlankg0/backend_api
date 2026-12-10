@@ -12,7 +12,7 @@ class RequestRepository(BaseRepository[Request, RequestCreate, RequestResponse])
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session, Request)
 
-    async def create(self, *, value: RequestCreate) -> Request:
+    async def create(self, *, value: RequestCreate):
         request = Request(**value.model_dump())
         request.rooms = []
         self.session.add(request)

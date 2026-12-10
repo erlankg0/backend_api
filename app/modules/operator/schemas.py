@@ -7,8 +7,9 @@ from ..email.schemas import EmailResponse
 class OperatorCreate(BaseModel):
     model_config = ConfigDict(
         str_strip_whitespace=True,
-        extra="ignore",
-        populate_by_name=True,
+        extra="forbid",
+        validate_by_name=True,
+        validate_by_alias=True,
     )
 
     title: str = Field(
@@ -32,8 +33,6 @@ class OperatorCreate(BaseModel):
 
 
 class OperatorResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
     id: str
     title: str
     hotels: list[HotelResponse] = Field(default_factory=list)

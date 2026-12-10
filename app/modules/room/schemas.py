@@ -7,7 +7,12 @@ from .enum import Category
 
 
 class RoomFileCreate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid",
+        validate_by_name=True,
+        validate_by_alias=True,
+    )
 
     file_id: str = Field(
         min_length=26,

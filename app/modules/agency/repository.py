@@ -21,13 +21,13 @@ class AgencyRepository(BaseRepository[Agency, AgencyCreate, AgencyResponse]):
             .options(selectinload(Agency.operator))
             .where(Agency.id == agency_id)
         )
-        return result.first()
+        return result.one_or_none()
 
     async def get_by_code(self, code: str) -> Agency | None:
         result = await self.session.scalars(
             select(Agency).where(Agency.code == code)
         )
-        return result.first()
+        return result.one_or_none()
 
     async def list(
         self,

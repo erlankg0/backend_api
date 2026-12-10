@@ -33,21 +33,21 @@ class RoomRepository(BaseRepository[Room, RoomCreate, RoomResponse]):
             selectinload(Room.file_relations).selectinload(FileRelation.file),
         )
 
-    async def get(self, *, _id: str) -> Room | None:
+    async def get(self, *, _id: str):
         statement = self._with_relations(
             select(Room).where(Room.id == _id)
         )
         result = await self.session.scalars(statement)
-        return result.first()
+        return result.one_or_none()
 
     async def list(
-        self,
-        *,
-        offset: int = 0,
-        limit: int = 10,
-        title: str | None = None,
-        hotel_id: str | None = None,
-    ) -> tuple[list[Room], int]:
+            self,
+            *,
+            offset: int = 0,
+            limit: int = 10,
+            title: str | None = None,
+            hotel_id: str | None = None,
+    ):
         filters = []
         if title:
             filters.append(Room.title.ilike(f"%{title}%"))
@@ -64,9 +64,9 @@ class RoomRepository(BaseRepository[Room, RoomCreate, RoomResponse]):
             statement.offset(offset).limit(limit)
         )
         total = await self.session.scalar(count_statement)
-        return list(result.all()), total or 0
+        return result.all(), total or 0
 
-    async def create(self, *, value: RoomCreate) -> Room:
+    async def create(self, *, value: RoomCreate):
         payload = value.model_dump(
             exclude={"amenity_ids", "request_ids", "files"}
         )
