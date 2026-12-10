@@ -9,6 +9,7 @@ from app.modules.room.router import router as room_router
 from app.modules.users import router as users_router
 from app.modules.operator.router import router as operator_router
 from app.modules.phone.router import router as phone_router
+from app.modules.contract_room import router as contract_room_router
 
 app = FastAPI()
 app.include_router(users_router, prefix="/api")
@@ -20,3 +21,4 @@ app.include_router(hotel_router, prefix="/api")
 app.include_router(operator_router, prefix="/api")
 app.include_router(phone_router, prefix="/api")
 app.include_router(agency_router, prefix="/api")
+app.include_router(contract_room_router, prefix="/api")

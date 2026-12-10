@@ -2,7 +2,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.amenity.enum import AmenityKey
 from app.modules.request.enum import RequestKey
-
+from app.shared import ULIDStr
 from .enum import Category
 
 
@@ -48,11 +48,7 @@ class RoomCreate(BaseModel):
         examples=[Category.ROOM],
     )
 
-    hotel_id: str = Field(
-        min_length=26,
-        max_length=26,
-        description="ID отеля",
-    )
+    hotel_id: ULIDStr
 
     max_adults: int = Field(
         ge=1,

@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from pydantic import Field, BaseModel, ConfigDict
-from app.shared import AgencyType, PaymentType, Currency
+from app.shared import AgencyType, PaymentType, Currency, ULIDStr
 from ..operator.schemas import OperatorResponse
 
 
@@ -72,11 +72,7 @@ class AgencyCreate(BaseModel):
         description="Сторонние сервисы"
     )
 
-    operator_id: str = Field(
-        description="Оператор",
-        min_length=26,
-        max_length=26
-    )
+    operator_id: ULIDStr
 
 
 class AgencyUpdate(BaseModel):

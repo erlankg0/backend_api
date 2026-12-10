@@ -92,6 +92,10 @@ class Room(Base, TimestampMixin):
         cascade="all, delete-orphan",
     )
 
+    contract_rooms: Mapped[list["ContractRoom"]] = relationship(
+        back_populates="room",
+    )
+
 
 @event.listens_for(Room.file_relations, "append")
 def _set_room_file_relation_type(room: Room, relation: FileRelation, initiator) -> None:

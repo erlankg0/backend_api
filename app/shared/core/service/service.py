@@ -1,6 +1,6 @@
 from typing import TypeVar
 
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -34,6 +34,19 @@ class BaseService:
         except IntegrityError as exc:
             await self.session.rollback()
             raise HTTPException(
-                status_code=409,
+                status_code=status.HTTP_409_CONFLICT,
                 detail="A record with these values already exists or violates a database constraint",
+            ) from exc
+
+    async def _delete(self, operation, *, conflict_detail: str = "Record could not be deleted"):
+        try:
+            result = operation()
+            if hasattr(result, "__await__"):
+                await result
+            await self.session.commit()
+        except IntegrityError as exc:
+            await self.session.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=conflict_detail,
             ) from exc

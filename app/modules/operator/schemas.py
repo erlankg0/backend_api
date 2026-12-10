@@ -1,3 +1,4 @@
+from app.shared import ULIDStr
 from pydantic import Field, BaseModel, ConfigDict
 from ..hotel.schemas import HotelResponse
 from ..email.schemas import EmailResponse
@@ -17,11 +18,7 @@ class OperatorCreate(BaseModel):
         examples=["Anex tour", "MTS", "Odeon Tour"]
     )
 
-    hotel_id: str = Field(
-        min_length=26,
-        max_length=26,
-        description="ID Отеля"
-    )
+    hotel_id: ULIDStr
 
     email_ids: list[str] = Field(
         default_factory=list,
