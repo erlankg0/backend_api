@@ -1,7 +1,7 @@
 from decimal import Decimal
 from typing import TypedDict
 
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -71,9 +71,9 @@ class AgencyService(BaseService):
 
     async def create(self, *, data: AgencyCreate) -> BaseResponse:
         if await self.agencies.get_by_name(title=data.title):
-            raise HTTPException(status_code=409, detail="Agency title already exists")
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Agency title already exists")
         if await self.agencies.get_by_code(data.code):
-            raise HTTPException(status_code=409, detail="Agency code already exists")
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Agency code already exists")
 
         operator = await self.session.get(Operator, data.operator_id)
         if operator is None:
@@ -86,7 +86,7 @@ class AgencyService(BaseService):
             await self.session.refresh(agency)
         except IntegrityError as exc:
             await self.session.rollback()
-            raise HTTPException(status_code=409, detail="Agency already exists") from exc
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Agency already exists") from exc
 
         return BaseResponse(data=self._response(agency, operator))
 
@@ -131,7 +131,7 @@ class AgencyService(BaseService):
     async def update(self, *, agency_id: str, data: AgencyUpdate) -> BaseResponse:
         agency = await self.agencies.get_by_id(agency_id)
         if agency is None:
-            raise HTTPException(status_code=404, detail="Agency not found")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agency not found")
 
         values = data.model_dump(exclude_unset=True)
         for field, getter, message in (
@@ -141,14 +141,14 @@ class AgencyService(BaseService):
             if values.get(field) is not None:
                 existing = await getter(values[field]) if field == "code" else await getter(title=values[field])
                 if existing is not None and existing.id != agency.id:
-                    raise HTTPException(status_code=409, detail=message)
+                    raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=message)
 
         operator = agency.operator
         operator_id = values.pop("operator_id", None)
         if operator_id is not None:
             operator = await self.session.get(Operator, operator_id)
             if operator is None:
-                raise HTTPException(status_code=404, detail="Operator not found")
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Operator not found")
             agency.operator = operator
 
         try:
@@ -157,17 +157,17 @@ class AgencyService(BaseService):
             await self.session.refresh(updated)
         except IntegrityError as exc:
             await self.session.rollback()
-            raise HTTPException(status_code=409, detail="Agency conflicts with an existing record") from exc
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Agency conflicts with an existing record") from exc
 
         return BaseResponse(data=self._response(updated, operator))
 
     async def delete(self, *, agency_id: str) -> None:
         agency = await self.agencies.get_by_id(agency_id)
         if agency is None:
-            raise HTTPException(status_code=404, detail="Agency not found")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agency not found")
         try:
             await self.agencies.delete(entity=agency)
             await self.session.commit()
         except IntegrityError as exc:
             await self.session.rollback()
-            raise HTTPException(status_code=409, detail="Agency could not be deleted") from exc
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Agency could not be deleted") from exc
