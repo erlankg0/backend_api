@@ -20,27 +20,29 @@ async def create(data: PhoneCreate, service: ServiceDep):
     status_code=status.HTTP_200_OK,
 )
 async def get_all(
-        service: ServiceDep,
-        page: int = Query(default=1, ge=1),
-        limit: int = Query(default=100, ge=1, le=100),
-        title: str | None = Query(default=None),
-        phone: str | None = Query(default=None),
-        category: str | None = Query(default=None),
-        _id: str | None = Query(default=None),
+    service: ServiceDep,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=100, ge=1, le=100),
+    title: str | None = Query(default=None),
+    phone: str | None = Query(default=None),
+    category: str | None = Query(default=None),
+    _id: str | None = Query(default=None),
 ):
-    return await service.list(query={
-        "limit": limit,
-        "title": title,
-        "page": page,
-        "phone": phone,
-        "_id": _id,
-        "category": category,
-    })
+    return await service.list(
+        query={
+            "limit": limit,
+            "title": title,
+            "page": page,
+            "phone": phone,
+            "_id": _id,
+            "category": category,
+        }
+    )
 
 
 @router.get("/{_id}", response_model=BaseResponse[PhoneResponse], status_code=status.HTTP_200_OK)
 async def get_email(
-        _id: str,
-        service: ServiceDep,
+    _id: str,
+    service: ServiceDep,
 ):
     return await service.get(_id=_id)

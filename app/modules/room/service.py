@@ -20,9 +20,7 @@ class RoomService(BaseService):
 
     async def create(self, *, data: RoomCreate) -> BaseResponse[RoomResponse]:
         try:
-            created = await self._save(
-                lambda: self.rooms.create(value=data)
-            )
+            created = await self._save(lambda: self.rooms.create(value=data))
         except RelatedEntityNotFound as exc:
             raise HTTPException(
                 status_code=404,
@@ -41,9 +39,9 @@ class RoomService(BaseService):
         return BaseResponse(data=room)
 
     async def list(
-            self,
-            *,
-            query: RoomQueryParams,
+        self,
+        *,
+        query: RoomQueryParams,
     ) -> BaseResponse[list[RoomResponse]]:
         page = query.get("page", 1)
         limit = query.get("limit", 10)

@@ -13,22 +13,18 @@ class OperatorRepository(BaseRepository[Operator, OperatorCreate, OperatorRespon
         super().__init__(session, Operator)
 
     async def list(
-            self,
-            *,
-            offset: int = 0,
-            limit: int = 10,
-            title: str | None = None,
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 10,
+        title: str | None = None,
     ):
         filters = []
 
         if title:
             filters.append(Operator.title.ilike(f"%{title}%"))
 
-        query = (
-            select(Operator)
-            .offset(offset)
-            .limit(limit)
-        )
+        query = select(Operator).offset(offset).limit(limit)
         count_stmt = select(func.count()).select_from(Operator)
 
         if filters:

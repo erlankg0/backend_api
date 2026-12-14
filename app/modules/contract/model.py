@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import date
 
-from sqlalchemy import String, ForeignKey, Enum, DateTime, func, UniqueConstraint, Index
+from sqlalchemy import String, ForeignKey, Enum, Date, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.shared import BaseModel, TimestampMixin, Currency
@@ -12,12 +12,9 @@ class Contract(BaseModel, TimestampMixin):
     __tablename__ = "Contract"
 
     __table_args__ = (
-        UniqueConstraint(
-            "hotel_id",
-            "agency_id",
-            "title",
-            name="uq_contract_hotel_agency_title",
-        ),
+        Index("ix_contract_hotel_id", "hotel_id"),
+        Index("ix_contract_agency_id", "agency_id"),
+        Index("ix_contract_status", "status"),
         Index(
             "ix_contract_hotel_status",
             "hotel_id",
@@ -30,29 +27,19 @@ class Contract(BaseModel, TimestampMixin):
         ),
     )
 
-    title: Mapped[str] = mapped_column(
-        String,
-        unique=True,
-        nullable=False
-    )
+    title: Mapped[str] = mapped_column(String, unique=True, nullable=False)
 
     hotel_id: Mapped[str] = mapped_column(
-        ForeignKey('Hotel.id', ondelete="RESTRICT"),
-        nullable=False
+        ForeignKey("Hotel.id", ondelete="RESTRICT"), nullable=False
     )
 
-    hotel: Mapped["Hotel"] = relationship(
-        back_populates="contracts"
-    )
+    hotel: Mapped["Hotel"] = relationship(back_populates="contracts")
 
     agency_id: Mapped[str] = mapped_column(
-        ForeignKey('Agency.id', ondelete='RESTRICT'),
-        nullable=False
+        ForeignKey("Agency.id", ondelete="RESTRICT"), nullable=False
     )
 
-    agency: Mapped["Agency"] = relationship(
-        back_populates="contracts"
-    )
+    agency: Mapped["Agency"] = relationship(back_populates="contracts")
 
     status: Mapped[ContractStatus] = mapped_column(
         Enum(ContractStatus),
@@ -61,28 +48,18 @@ class Contract(BaseModel, TimestampMixin):
     )
 
     board_type: Mapped[BoardType] = mapped_column(
-        Enum(BoardType),
-        default=BoardType.UAI,
-        nullable=False
+        Enum(BoardType), default=BoardType.AI, nullable=False
     )
 
-    currency: Mapped[Currency] = mapped_column(
-        Enum(Currency),
-        default=Currency.EUR,
-        nullable=False
-    )
+    currency: Mapped[Currency] = mapped_column(Enum(Currency), default=Currency.EUR, nullable=False)
 
-    sales_start: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        nullable=False,
-    )
+    sales_start: Mapped[date] = mapped_column(Date, nullable=False)
 
-    sales_end: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        nullable=False
-    )
+    sales_end: Mapped[date] = mapped_column(Date, nullable=False)
+
+    check_in: Mapped[date] = mapped_column(Date, nullable=False)
+
+    check_out: Mapped[date] = mapped_column(Date, nullable=False)
 
     markets: Mapped[list["Market"]] = relationship(
         secondary=contract_market,

@@ -10,37 +10,19 @@ from app.shared import BaseModel, TimestampMixin
 class Email(BaseModel, TimestampMixin):
     __tablename__ = "Email"
 
-    title: Mapped[str] = mapped_column(
-        String,
-        nullable=False
-    )
+    title: Mapped[str] = mapped_column(String, nullable=False)
 
-    email: Mapped[str] = mapped_column(
-        String,
-        unique=True,
-        nullable=False
-    )
+    email: Mapped[str] = mapped_column(String, unique=True, nullable=False)
 
     category: Mapped[EmailCategory] = mapped_column(
-        Enum(EmailCategory),
-        default=EmailCategory.GENERAL,
-        nullable=False
+        Enum(EmailCategory), default=EmailCategory.GENERAL, nullable=False
     )
 
-    is_primary: Mapped[bool] = mapped_column(
-        Boolean,
-        default=False,
-        nullable=False
-    )
+    is_primary: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
-    is_active: Mapped[bool] = mapped_column(
-        Boolean,
-        default=False,
-        nullable=False
-    )
+    is_active: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     operators: Mapped[list["Operator"]] = relationship(
         secondary=operator_emails,
         back_populates="emails",
     )
-

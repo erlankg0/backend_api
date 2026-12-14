@@ -13,7 +13,7 @@ class PhoneCreate(BaseModel):
     title: str = Field(
         title="Title",
         description="The title of the hotel.",
-        examples=['Sales Management, Murat'],
+        examples=["Sales Management, Murat"],
         min_length=3,
         max_length=50,
     )
@@ -32,7 +32,7 @@ class PhoneCreate(BaseModel):
 
     is_primary: bool = Field(
         default=False,
-        description='Отметка главного телефона',
+        description="Отметка главного телефона",
         examples=[True],
     )
 

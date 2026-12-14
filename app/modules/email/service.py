@@ -49,12 +49,7 @@ class EmailService(BaseService):
             category=category,
         )
 
-        return BaseResponse(
-            data=emails,
-            total=total,
-            limit=limit,
-            page=page
-        )
+        return BaseResponse(data=emails, total=total, limit=limit, page=page)
 
     async def deactivate(self, *, _id: str) -> BaseResponse[EmailResponse]:
         email = await self.emails.get_by_id(_id=_id)

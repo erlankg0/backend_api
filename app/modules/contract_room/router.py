@@ -26,20 +26,22 @@ async def create(data: ContractRoomCreate, service: ServiceDep):
     status_code=status.HTTP_200_OK,
 )
 async def get_all(
-        service: ServiceDep,
-        page: int = Query(default=1, ge=1),
-        limit: int = Query(default=100, ge=1, le=100),
-        title: str | None = Query(default=None),
-        code: str | None = Query(default=None),
-        room_id: str | None = Query(default=None)
+    service: ServiceDep,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=100, ge=1, le=100),
+    title: str | None = Query(default=None),
+    code: str | None = Query(default=None),
+    room_id: str | None = Query(default=None),
 ):
-    return await service.list(query={
-        "limit": limit,
-        "title": title,
-        "_id": room_id,
-        "page": page,
-        "code": code,
-    })
+    return await service.list(
+        query={
+            "limit": limit,
+            "title": title,
+            "_id": room_id,
+            "page": page,
+            "code": code,
+        }
+    )
 
 
 @router.get("/{_id}", response_model=BaseResponse[ContractRoomResponse])

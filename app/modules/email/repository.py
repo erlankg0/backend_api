@@ -11,24 +11,17 @@ class EmailRepository(BaseRepository[Email, EmailCreate, EmailResponse]):
         super().__init__(session, Email)
 
     async def list(
-            self,
-            *,
-            offset: int = 0,
-            limit: int = 10,
-            email: str | None = None,
-            title: str | None = None,
-            category: str | None = None,
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 10,
+        email: str | None = None,
+        title: str | None = None,
+        category: str | None = None,
     ):
-        count_stmt = (
-            select(func.count())
-            .select_from(Email)
-            .where(Email.is_active.is_(True))
-        )
+        count_stmt = select(func.count()).select_from(Email).where(Email.is_active.is_(True))
 
-        list_stmt = (
-            select(Email)
-            .where(Email.is_active.is_(True))
-        )
+        list_stmt = select(Email).where(Email.is_active.is_(True))
 
         if email is not None:
             count_stmt = count_stmt.where(Email.email == email)
@@ -44,9 +37,7 @@ class EmailRepository(BaseRepository[Email, EmailCreate, EmailResponse]):
 
         total = await self.session.scalar(count_stmt)
 
-        result = await self.session.scalars(
-            list_stmt.offset(offset).limit(limit)
-        )
+        result = await self.session.scalars(list_stmt.offset(offset).limit(limit))
 
         return result.all(), total or 0
 

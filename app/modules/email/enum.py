@@ -1,5 +1,6 @@
 import enum
 
+
 class EmailCategory(str, enum.Enum):
     GENERAL = "GENERAL"
     GUEST_RELATION = "GUEST_RELATION"

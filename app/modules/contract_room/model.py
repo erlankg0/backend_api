@@ -9,29 +9,13 @@ class ContractRoom(BaseModel, TimestampMixin):
     __tablename__ = "ContractRoom"
 
     __table_args__ = (
-        UniqueConstraint(
-            "room_id",
-            "code",
-            name="uq_contract_room_contract_code"
-        ),
-        UniqueConstraint(
-            "room_id",
-            "title",
-            name="uq_contract_room_contact_title"
-        ),
+        UniqueConstraint("room_id", "code", name="uq_contract_room_contract_code"),
+        UniqueConstraint("room_id", "title", name="uq_contract_room_contact_title"),
         Index("ix_contract_room_room_id", "room_id"),
     )
 
-    title: Mapped[str] = mapped_column(
-        String,
-        unique=True,
-        nullable=False
-    )
-    code: Mapped[str] = mapped_column(
-        String,
-        unique=True,
-        nullable=False
-    )
+    title: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    code: Mapped[str] = mapped_column(String, unique=True, nullable=False)
 
     room_id: Mapped[str] = mapped_column(
         ForeignKey("Room.id", ondelete="RESTRICT"),

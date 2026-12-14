@@ -20,12 +20,12 @@ class RequestRepository(BaseRepository[Request, RequestCreate, RequestResponse])
         return request
 
     async def list(
-            self,
-            *,
-            offset: int = 0,
-            limit: int = 10,
-            title: str | None = None,
-            room_id: str | None = None,
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 10,
+        title: str | None = None,
+        room_id: str | None = None,
     ):
         filters = []
 
@@ -35,12 +35,7 @@ class RequestRepository(BaseRepository[Request, RequestCreate, RequestResponse])
         if room_id is not None:
             filters.append(Request.rooms.any(Room.id == room_id))
 
-        query = (
-            select(Request)
-            .options(selectinload(Request.rooms))
-            .offset(offset)
-            .limit(limit)
-        )
+        query = select(Request).options(selectinload(Request.rooms)).offset(offset).limit(limit)
         count_stmt = select(func.count()).select_from(Request)
 
         if filters:

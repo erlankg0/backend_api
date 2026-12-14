@@ -1,7 +1,7 @@
 import enum
 from typing import Optional
 
-from sqlalchemy import  Enum, String
+from sqlalchemy import Enum, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.shared import BaseModel, TimestampMixin
@@ -15,7 +15,6 @@ class Role(str, enum.Enum):
 
 class User(BaseModel, TimestampMixin):
     __tablename__ = "User"
-
 
     email: Mapped[Optional[str]] = mapped_column(String, unique=True, nullable=True)
 

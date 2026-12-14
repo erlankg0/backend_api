@@ -15,19 +15,14 @@ class ContractRoomCreate(BaseModel):
     )
 
     title: str = Field(
-        description="Названия Категории",
-        examples=["Hotel Standard Room", "Junior Suite", "ECO"]
+        description="Названия Категории", examples=["Hotel Standard Room", "Junior Suite", "ECO"]
     )
-    code: str = Field(
-        description="Короткое названия",
-        examples=["ECO", "STD", "DELUX", "SUITE"]
-    )
+    code: str = Field(description="Короткое названия", examples=["ECO", "STD", "DELUX", "SUITE"])
 
     room_id: ULIDStr
 
 
 class ContractRoomResponse(BaseModel):
-
     id: str
     title: str
     code: str

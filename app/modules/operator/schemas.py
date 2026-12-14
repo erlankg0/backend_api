@@ -15,8 +15,8 @@ class OperatorCreate(BaseModel):
     title: str = Field(
         min_length=3,
         max_length=20,
-        description='Названия оператора',
-        examples=["Anex tour", "MTS", "Odeon Tour"]
+        description="Названия оператора",
+        examples=["Anex tour", "MTS", "Odeon Tour"],
     )
 
     hotel_id: ULIDStr

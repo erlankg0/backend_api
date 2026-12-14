@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import EmailStr, Field, BaseModel, ConfigDict
 from .enum import EmailCategory
 
+
 class EmailCreate(BaseModel):
     model_config = ConfigDict(
         str_strip_whitespace=True,
@@ -42,7 +43,7 @@ class EmailUpdate(BaseModel):
         populate_by_name=True,
     )
 
-    email: Optional[EmailStr]  = None
+    email: Optional[EmailStr] = None
 
     title: Optional[str] = Field(
         default=None,
@@ -52,8 +53,8 @@ class EmailUpdate(BaseModel):
 
     category: Optional[EmailCategory] = None
 
-class EmailResponse(BaseModel):
 
+class EmailResponse(BaseModel):
     id: str
     title: str
     email: EmailStr
@@ -62,4 +63,3 @@ class EmailResponse(BaseModel):
     is_active: bool
     created_at: datetime
     updated_at: datetime
-

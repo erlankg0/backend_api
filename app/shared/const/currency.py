@@ -1,5 +1,6 @@
 import enum
 
+
 class Currency(str, enum.Enum):
     EUR = "EUR"
     USD = "USD"

@@ -48,9 +48,7 @@ class AmenityService(BaseService):
                 detail=f"Amenity '{data.title}' already exists",
             )
 
-        amenity = await self._save(
-            lambda: self.amenities.create(value=data)
-        )
+        amenity = await self._save(lambda: self.amenities.create(value=data))
         return BaseResponse(
             data=AmenityResponse(
                 id=amenity.id,

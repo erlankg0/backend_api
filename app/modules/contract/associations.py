@@ -9,15 +9,15 @@ contract_market = Table(
         String(26),
         ForeignKey("Contract.id", ondelete="CASCADE"),
         primary_key=True,
-        nullable=False
+        nullable=False,
     ),
     Column(
         "market_id",
         String(26),
         ForeignKey("Market.id", ondelete="CASCADE"),
         primary_key=True,
-        nullable=False
-    )
+        nullable=False,
+    ),
 )
 
 contract_room = Table(
@@ -36,5 +36,5 @@ contract_room = Table(
         ForeignKey("ContractRoom.id", ondelete="CASCADE"),
         primary_key=True,
         nullable=False,
-    )
+    ),
 )

@@ -10,7 +10,6 @@ from .enum import AmenityKey
 class Amenity(BaseModel):
     __tablename__ = "Amenity"
 
-
     icon: Mapped[AmenityKey] = mapped_column(
         Enum(AmenityKey, name="amenity_key"),
         nullable=False,

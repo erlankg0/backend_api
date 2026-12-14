@@ -18,7 +18,7 @@ class AmenityCreate(BaseModel):
     title: str = Field(
         min_length=3,
         description="Названия",
-        examples=['Wi-Fi', 'Balcony'],
+        examples=["Wi-Fi", "Balcony"],
     )
 
 

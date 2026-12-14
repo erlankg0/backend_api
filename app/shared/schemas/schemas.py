@@ -11,6 +11,7 @@ class BaseResponse(BaseModel, Generic[T]):
     limit: Optional[int] = None
     page: Optional[int] = None
 
+
 ULIDStr = Annotated[
     str,
     StringConstraints(

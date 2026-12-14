@@ -17,16 +17,12 @@ class AgencyRepository(BaseRepository[Agency, AgencyCreate, AgencyResponse]):
 
     async def get_by_id(self, agency_id: str) -> Agency | None:
         result = await self.session.scalars(
-            select(Agency)
-            .options(selectinload(Agency.operator))
-            .where(Agency.id == agency_id)
+            select(Agency).options(selectinload(Agency.operator)).where(Agency.id == agency_id)
         )
         return result.one_or_none()
 
     async def get_by_code(self, code: str) -> Agency | None:
-        result = await self.session.scalars(
-            select(Agency).where(Agency.code == code)
-        )
+        result = await self.session.scalars(select(Agency).where(Agency.code == code))
         return result.one_or_none()
 
     async def list(
@@ -48,7 +44,7 @@ class AgencyRepository(BaseRepository[Agency, AgencyCreate, AgencyResponse]):
         apply_extra_service: bool | None = None,
         credit_limit: Decimal | None = None,
         commission_rate: Decimal | None = None,
-    ) :
+    ):
         filters = [
             expression
             for value, expression in (
@@ -75,8 +71,6 @@ class AgencyRepository(BaseRepository[Agency, AgencyCreate, AgencyResponse]):
         statement = statement.where(*filters)
         count_statement = count_statement.where(*filters)
 
-        result = await self.session.scalars(
-            statement.offset(offset).limit(limit)
-        )
+        result = await self.session.scalars(statement.offset(offset).limit(limit))
         total = await self.session.scalar(count_statement)
         return list(result.all()), total or 0

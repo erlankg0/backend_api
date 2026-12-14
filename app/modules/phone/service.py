@@ -43,9 +43,4 @@ class PhoneService(BaseService):
             offset=offset, limit=limit, title=title, phone=phone, category=category
         )
 
-        return BaseResponse(
-            data=phones,
-            page=page,
-            limit=limit,
-            total=total
-        )
+        return BaseResponse(data=phones, page=page, limit=limit, total=total)

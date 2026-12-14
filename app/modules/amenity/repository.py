@@ -12,21 +12,17 @@ class AmenityRepository(BaseRepository[Amenity, AmenityCreate, AmenityResponse])
         super().__init__(session, Amenity)
 
     async def get(self, *, _id: str):
-        stmt = (
-            select(Amenity)
-            .options(selectinload(Amenity.rooms))
-            .where(Amenity.id == _id)
-        )
+        stmt = select(Amenity).options(selectinload(Amenity.rooms)).where(Amenity.id == _id)
         result = await self.session.scalars(stmt)
         return result.first()
 
     async def list(
-            self,
-            *,
-            offset: int = 0,
-            limit: int = 10,
-            title: str | None = None,
-            room_id: str | None = None,
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 10,
+        title: str | None = None,
+        room_id: str | None = None,
     ):
         filters = []
 
@@ -36,12 +32,7 @@ class AmenityRepository(BaseRepository[Amenity, AmenityCreate, AmenityResponse])
         if room_id:
             filters.append(Amenity.rooms.any(Room.id == room_id))
 
-        query = (
-            select(Amenity)
-            .options(selectinload(Amenity.rooms))
-            .offset(offset)
-            .limit(limit)
-        )
+        query = select(Amenity).options(selectinload(Amenity.rooms)).offset(offset).limit(limit)
         count_stmt = select(func.count()).select_from(Amenity)
 
         if filters:
