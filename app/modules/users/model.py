@@ -4,7 +4,7 @@ from typing import Optional
 from sqlalchemy import  Enum, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.shared import Base, TimestampMixin
+from app.shared import BaseModel, TimestampMixin
 from app.modules.token import Token
 
 
@@ -13,7 +13,7 @@ class Role(str, enum.Enum):
     USER = "USER"
 
 
-class User(Base,TimestampMixin):
+class User(BaseModel, TimestampMixin):
     __tablename__ = "User"
 
 

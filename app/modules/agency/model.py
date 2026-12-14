@@ -1,11 +1,11 @@
 from decimal import Decimal
 
-from app.shared import Base, TimestampMixin, Currency, PaymentType, AgencyType
+from app.shared import BaseModel, TimestampMixin, Currency, PaymentType, AgencyType
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Numeric, Enum, Boolean, UniqueConstraint, ForeignKey
 
 
-class Agency(Base, TimestampMixin):
+class Agency(BaseModel, TimestampMixin):
     __tablename__ = 'Agency'
 
     __table_args__ = (
@@ -90,9 +90,12 @@ class Agency(Base, TimestampMixin):
         default=False
     )
 
-
     operator_id: Mapped[str] = mapped_column(
         ForeignKey("Operator.id", ondelete="CASCADE"),
         nullable=False,
     )
     operator: Mapped["Operator"] = relationship(back_populates="agencies")
+
+    contracts: Mapped[list["Contract"]] = relationship(
+        back_populates="hotel"
+    )

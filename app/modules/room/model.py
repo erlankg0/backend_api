@@ -13,14 +13,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
 
 from app.modules.file import FileRelation
-from app.shared import Base, TimestampMixin
-
+from app.shared import BaseModel, TimestampMixin
+from .associations import room_requests, room_amenities
 from .enum import Category
-from .room_requests import room_requests
-from .room_amenities import room_amenities
 
 
-class Room(Base, TimestampMixin):
+class Room(BaseModel, TimestampMixin):
     __tablename__ = "Room"
     __table_args__ = (
         CheckConstraint("max_adults >= 1", name="ck_room_max_adults_min"),

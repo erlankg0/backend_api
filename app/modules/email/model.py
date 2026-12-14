@@ -4,10 +4,10 @@ from sqlalchemy import Enum, String, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.modules.operator import operator_emails
-from app.shared import Base, TimestampMixin
+from app.shared import BaseModel, TimestampMixin
 
 
-class Email(Base, TimestampMixin):
+class Email(BaseModel, TimestampMixin):
     __tablename__ = "Email"
 
     title: Mapped[str] = mapped_column(

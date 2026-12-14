@@ -2,7 +2,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy import String
 from ..lib import generate_ulid
 
-class Base(DeclarativeBase):
+class BaseModel(DeclarativeBase):
     
     id: Mapped[str] = mapped_column(
         String(26),

@@ -1,9 +1,9 @@
-from app.shared import Base
+from app.shared import BaseModel
 from sqlalchemy import String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
-class Country(Base):
+class Country(BaseModel):
     __tablename__ = "Country"
 
     title: Mapped[str] = mapped_column(

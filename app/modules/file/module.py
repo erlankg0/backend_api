@@ -1,11 +1,11 @@
-from app.shared import Base
+from app.shared import BaseModel
 from typing import Optional
 
 from sqlalchemy import Index, String, UniqueConstraint, ForeignKey, and_, text
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
 
 
-class File(Base):
+class File(BaseModel):
     __tablename__ = "File"
 
     public_id: Mapped[str] = mapped_column(
@@ -30,7 +30,7 @@ class File(Base):
     )
 
 
-class FileRelation(Base):
+class FileRelation(BaseModel):
     __tablename__ = "FileRelation"
 
 
@@ -66,7 +66,7 @@ class FileRelation(Base):
     room: Mapped[Optional["Room"]] = relationship(
         "Room",
         primaryjoin=lambda: and_(
-            Base.metadata.tables["Room"].c.id == foreign(FileRelation.entity_id),
+            BaseModel.metadata.tables["Room"].c.id == foreign(FileRelation.entity_id),
             FileRelation.entity_type == "Room",
         ),
         back_populates="file_relations",

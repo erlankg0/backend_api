@@ -1,12 +1,12 @@
 from sqlalchemy import String, Enum, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.shared import Base, TimestampMixin
+from app.shared import BaseModel, TimestampMixin
 from app.modules.operator import operator_phones
 
 from .enum import PhoneCategory
 
 
-class Phone(Base, TimestampMixin):
+class Phone(BaseModel, TimestampMixin):
     __tablename__ = "Phone"
     
 

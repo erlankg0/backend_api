@@ -5,9 +5,9 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.shared import BaseResponse
-from app.shared.database.base import Base
+from app.shared.database.basemodel import BaseModel
 
-ModelT = TypeVar("ModelT", bound=Base)
+ModelT = TypeVar("ModelT", bound=BaseModel)
 ResponseT = TypeVar("ResponseT", bound=BaseModel)
 CreateSchemaT = TypeVar("CreateSchemaT", bound=BaseModel)
 

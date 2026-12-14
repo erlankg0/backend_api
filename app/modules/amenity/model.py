@@ -1,13 +1,13 @@
 from sqlalchemy import Enum, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.shared import Base
+from app.shared import BaseModel
 from app.modules.room import Room
 
 from .enum import AmenityKey
 
 
-class Amenity(Base):
+class Amenity(BaseModel):
     __tablename__ = "Amenity"
 
 

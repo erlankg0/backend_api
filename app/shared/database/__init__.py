@@ -1,4 +1,4 @@
-from .base import Base
+from .basemodel import BaseModel
 from .mixins import TimestampMixin
 
-__all__ = ["Base", "TimestampMixin"]
+__all__ = ["BaseModel", "TimestampMixin"]

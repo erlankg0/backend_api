@@ -1,10 +1,11 @@
-from app.shared import Base, TimestampMixin
-from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, ForeignKey, UniqueConstraint, Index
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.modules.contract import contract_room
+from app.shared import BaseModel, TimestampMixin
 
 
-class ContractRoom(Base, TimestampMixin):
-
+class ContractRoom(BaseModel, TimestampMixin):
     __tablename__ = "ContractRoom"
 
     __table_args__ = (
@@ -38,5 +39,10 @@ class ContractRoom(Base, TimestampMixin):
     )
 
     room: Mapped["Room"] = relationship(
+        back_populates="contract_rooms",
+    )
+
+    contracts: Mapped[list["Contract"]] = relationship(
+        secondary=contract_room,
         back_populates="contract_rooms",
     )

@@ -1,11 +1,11 @@
-from .database import Base, TimestampMixin
+from .database import BaseModel, TimestampMixin
 from .lib import generate_ulid
 from .schemas import BaseResponse, ULIDStr
 from .core import BaseService, QueryParams, BaseRepository, service_provider
 from .const import Currency, PaymentType, AgencyType
 
 __all__ = [
-    "Base",
+    "BaseModel",
     "TimestampMixin",
     "BaseResponse",
     "BaseService",

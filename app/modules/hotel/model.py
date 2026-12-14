@@ -3,9 +3,9 @@ from sqlalchemy import String
 from app.modules.operator import operator_hotels, Operator
 from app.modules.room import Room
 
-from app.shared import Base, TimestampMixin
+from app.shared import BaseModel, TimestampMixin
 
-class Hotel(Base, TimestampMixin):
+class Hotel(BaseModel, TimestampMixin):
     __tablename__ = "Hotel"
 
     title: Mapped[str] = mapped_column(
@@ -28,4 +28,8 @@ class Hotel(Base, TimestampMixin):
     operators: Mapped[list["Operator"]] = relationship(
         secondary=operator_hotels,
         back_populates="hotels",
+    )
+
+    contracts: Mapped[list["Contract"]] = relationship(
+        back_populates="hotel"
     )

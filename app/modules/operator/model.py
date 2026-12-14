@@ -2,13 +2,10 @@ from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.modules.agency.model import Agency
-from app.shared import Base, TimestampMixin
-from .operator_hotels import operator_hotels
-from .operator_emails import operator_emails
-from .operator_phones import operator_phones
+from app.shared import BaseModel, TimestampMixin
+from .associations import operator_hotels, operator_phones, operator_emails
 
-
-class Operator(Base, TimestampMixin):
+class Operator(BaseModel, TimestampMixin):
     __tablename__ = "Operator"
 
     title: Mapped[str] = mapped_column(

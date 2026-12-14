@@ -3,10 +3,10 @@ from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.shared import Base, TimestampMixin
+from app.shared import BaseModel, TimestampMixin
 
 
-class Token(Base, TimestampMixin):
+class Token(BaseModel, TimestampMixin):
     __tablename__ = "Token"
 
     refreshToken: Mapped[str] = mapped_column(String, unique=True, nullable=False)
