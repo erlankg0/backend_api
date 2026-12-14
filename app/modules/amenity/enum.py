@@ -1,5 +1,6 @@
 import enum
 
+
 class AmenityKey(str, enum.Enum):
     WIFI = "WIFI"
     TV = "TV"

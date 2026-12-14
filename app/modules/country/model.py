@@ -1,3 +1,4 @@
+from app.modules.market.model import Market
 from app.shared import Base
 from sqlalchemy import String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship

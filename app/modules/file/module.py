@@ -33,7 +33,6 @@ class File(Base):
 class FileRelation(Base):
     __tablename__ = "FileRelation"
 
-
     file_id: Mapped[str] = mapped_column(
         String(26),
         ForeignKey("File.id", ondelete="CASCADE", name="fk_FileRelation_file_id_File"),

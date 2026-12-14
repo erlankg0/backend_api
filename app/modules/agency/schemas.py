@@ -16,61 +16,36 @@ class AgencyCreate(BaseModel):
         description="Названия Агенство",
         min_length=3,
         max_length=100,
-        examples=["Odeon CIS", "ANEX EU"]
+        examples=["Odeon CIS", "ANEX EU"],
     )
 
-    code: str = Field(
-        description="Короткое названия",
-        min_length=3,
-        max_length=10
-    )
+    code: str = Field(description="Короткое названия", min_length=3, max_length=10)
 
-    credit_limit: Decimal = Field(
-        description="Кредитный лимит"
-    )
+    credit_limit: Decimal = Field(description="Кредитный лимит")
 
-    commission_rate: Decimal = Field(
-        description="% комиссия с продаж"
-    )
+    commission_rate: Decimal = Field(description="% комиссия с продаж")
 
     agencyType: AgencyType = Field(
-        description="Тип агенств",
-        examples=[AgencyType.AGENCY, AgencyType.INDIVIDUAL]
+        description="Тип агенств", examples=[AgencyType.AGENCY, AgencyType.INDIVIDUAL]
     )
 
-    currency: Currency = Field(
-        description="Валюта оплаты",
-        examples=[Currency.EUR, Currency.USD]
-    )
+    currency: Currency = Field(description="Валюта оплаты", examples=[Currency.EUR, Currency.USD])
 
     paymentType: PaymentType = Field(
-        description="Тип оплаты",
-        examples=[PaymentType.PREPAYMENT, PaymentType.CREDIT]
+        description="Тип оплаты", examples=[PaymentType.PREPAYMENT, PaymentType.CREDIT]
     )
 
-    is_blacklist: bool = Field(
-        description="Чёрный список"
-    )
+    is_blacklist: bool = Field(description="Чёрный список")
 
-    is_active: bool = Field(
-        description="Активный ?"
-    )
+    is_active: bool = Field(description="Активный ?")
 
-    is_internet_agency: bool = Field(
-        description="Онлайн агенство"
-    )
+    is_internet_agency: bool = Field(description="Онлайн агенство")
 
-    apply_call_center: bool = Field(
-        description="Call center"
-    )
+    apply_call_center: bool = Field(description="Call center")
 
-    apply_online: bool = Field(
-        description="Онлайн продажи"
-    )
+    apply_online: bool = Field(description="Онлайн продажи")
 
-    apply_extra_service: bool = Field(
-        description="Сторонние сервисы"
-    )
+    apply_extra_service: bool = Field(description="Сторонние сервисы")
 
     operator_id: ULIDStr
 

@@ -22,9 +22,7 @@ class MarketService(BaseService):
         if await self.market.get_by_code(code=data.code):
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already existing")
         result = await self._save(lambda: self.market.create(value=data))
-        return BaseResponse(
-            data=result
-        )
+        return BaseResponse(data=result)
 
     async def remove(self, *, _id: str):
         market = await self.market.get(_id=_id)
@@ -35,8 +33,9 @@ class MarketService(BaseService):
             await self.session.commit()
         except IndentationError as ext:
             await self.session.rollback()
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Market could not be deleted") from ext
-
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail="Market could not be deleted"
+            ) from ext
 
     async def list(self, *, query: MarketQuery):
         title = query.get("title")
@@ -46,10 +45,7 @@ class MarketService(BaseService):
         offset = (page - 1) * _limit
 
         markets, total = await self.market.list(
-            offset=offset,
-            limit=_limit,
-            title=title,
-            code=_code
+            offset=offset, limit=_limit, title=title, code=_code
         )
         return BaseResponse(
             data=markets,
@@ -60,6 +56,4 @@ class MarketService(BaseService):
 
     async def get(self, *, _id: str):
         result = await self.market.get(_id=_id)
-        return BaseResponse(
-            data=result
-        )
+        return BaseResponse(data=result)

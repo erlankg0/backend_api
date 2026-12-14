@@ -12,6 +12,7 @@ from app.modules.email.model import Email
 from app.modules.phone.model import Phone
 from app.modules.email.schemas import EmailResponse
 
+
 class OperatorService(BaseService):
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session=session)

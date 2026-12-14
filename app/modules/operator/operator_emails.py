@@ -7,16 +7,15 @@ operator_emails = Table(
     Column(
         "email_id",
         String(26),
-        ForeignKey('Email.id', ondelete="CASCADE"),
+        ForeignKey("Email.id", ondelete="CASCADE"),
         primary_key=True,
-        nullable=False
+        nullable=False,
     ),
     Column(
         "operator_id",
         String(26),
-        ForeignKey('Operator.id', ondelete="CASCADE"),
+        ForeignKey("Operator.id", ondelete="CASCADE"),
         primary_key=True,
-        nullable=False
-    )
-
+        nullable=False,
+    ),
 )

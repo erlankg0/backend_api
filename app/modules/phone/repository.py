@@ -22,13 +22,13 @@ class PhoneRepository(BaseRepository[Phone, PhoneCreate, PhoneResponse]):
         return result.one_or_none()
 
     async def list(
-            self,
-            *,
-            offset: int = 0,
-            limit: int = 10,
-            title: str | None = None,
-            phone: str | None = None,
-            category: str | None = None,
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 10,
+        title: str | None = None,
+        phone: str | None = None,
+        category: str | None = None,
     ):
         filters = []
 

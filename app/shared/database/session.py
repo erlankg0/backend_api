@@ -14,9 +14,12 @@ SessionLocal = async_sessionmaker(
     expire_on_commit=False,
 )
 
-# async_sessionmaker фабрика созданий сесиий 
+# async_sessionmaker фабрика созданий сесиий
+
 
 async def get_session() -> AsyncIterator[AsyncSession]:
     async with SessionLocal() as session:
         yield session
-# тут мы моздаем конутреиую сесиию, yiled что бы предать его потом к endpoit 
+
+
+# тут мы моздаем конутреиую сесиию, yiled что бы предать его потом к endpoit

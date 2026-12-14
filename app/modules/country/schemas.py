@@ -22,7 +22,6 @@ class CountryCreate(BaseModel):
         examples=["TW", "USA", "TC"],
         min_length=3,
         max_length=10,
-
     )
 
     market_id: ULIDStr | None

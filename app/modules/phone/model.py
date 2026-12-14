@@ -8,36 +8,21 @@ from .enum import PhoneCategory
 
 class Phone(Base, TimestampMixin):
     __tablename__ = "Phone"
-    
 
-    phone: Mapped[str] = mapped_column(
-        String,
-        unique=True,
-        nullable=False
-    )
-    
+    phone: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+
     title: Mapped[str] = mapped_column(
         String,
         nullable=False,
     )
-    
+
     category: Mapped[PhoneCategory] = mapped_column(
-        Enum(PhoneCategory),
-        default=PhoneCategory.GENERAL,
-        nullable=False
+        Enum(PhoneCategory), default=PhoneCategory.GENERAL, nullable=False
     )
-    
-    is_primary: Mapped[bool] = mapped_column(
-        Boolean,
-        default=False,
-        nullable=False
-        )
-        
-    is_active: Mapped[bool] = mapped_column(
-        Boolean,
-        default=True,
-        nullable=False
-    )
+
+    is_primary: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     operators: Mapped[list["Operator"]] = relationship(
         secondary=operator_phones,

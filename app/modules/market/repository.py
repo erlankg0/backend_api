@@ -10,40 +10,24 @@ class MarketRepository(BaseRepository[Market, MarketCreate, MarketResponse]):
     def __init__(self, session: AsyncSession):
         super().__init__(session=session, model=Market)
 
-    async def get(self, *, _id: str) -> Market | None:
-        result = await self.session.scalars(
-            select(Market).where(Market.id == _id)
-        )
+    async def get(self, *, _id: str):
+        result = await self.session.scalars(select(Market).where(Market.id == _id))
         return result.one_or_none()
 
     async def get_by_name(self, *, title: str):
-        result = await self.session.scalars(
-            select(Market).where(Market.title == title)
-        )
+        result = await self.session.scalars(select(Market).where(Market.title == title))
         return result.one_or_none()
 
     async def get_by_code(self, *, code: str):
-        result = await self.session.scalars(
-            select(Market).where(Market.code == code)
-        )
+        result = await self.session.scalars(select(Market).where(Market.code == code))
 
         return result.one_or_none()
 
     async def list(
-            self,
-            *,
-            offset: int = 0,
-            limit: int = 10,
-            title: str | None = None,
-            code: str | None = None
+        self, *, offset: int = 0, limit: int = 10, title: str | None = None, code: str | None = None
     ):
-        count_stmt = (
-            select(func.count())
-            .select_from(Market)
-        )
-        list_stmt = (
-            select(Market)
-        )
+        count_stmt = select(func.count()).select_from(Market)
+        list_stmt = select(Market)
 
         if title is not None:
             count_stmt = count_stmt.where(Market.title.ilike(f"%{title}%"))

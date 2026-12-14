@@ -34,19 +34,17 @@ class RoomRepository(BaseRepository[Room, RoomCreate, RoomResponse]):
         )
 
     async def get(self, *, _id: str):
-        statement = self._with_relations(
-            select(Room).where(Room.id == _id)
-        )
+        statement = self._with_relations(select(Room).where(Room.id == _id))
         result = await self.session.scalars(statement)
         return result.one_or_none()
 
     async def list(
-            self,
-            *,
-            offset: int = 0,
-            limit: int = 10,
-            title: str | None = None,
-            hotel_id: str | None = None,
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 10,
+        title: str | None = None,
+        hotel_id: str | None = None,
     ):
         filters = []
         if title:
@@ -60,16 +58,12 @@ class RoomRepository(BaseRepository[Room, RoomCreate, RoomResponse]):
             statement = statement.where(*filters)
             count_statement = count_statement.where(*filters)
 
-        result = await self.session.scalars(
-            statement.offset(offset).limit(limit)
-        )
+        result = await self.session.scalars(statement.offset(offset).limit(limit))
         total = await self.session.scalar(count_statement)
         return result.all(), total or 0
 
     async def create(self, *, value: RoomCreate):
-        payload = value.model_dump(
-            exclude={"amenity_ids", "request_ids", "files"}
-        )
+        payload = value.model_dump(exclude={"amenity_ids", "request_ids", "files"})
 
         hotel = await self.session.get(Hotel, payload["hotel_id"])
         if hotel is None:
@@ -91,9 +85,7 @@ class RoomRepository(BaseRepository[Room, RoomCreate, RoomResponse]):
             entity_name="File",
         )
         file_ids = {file.id for file in files}
-        missing_file_ids = sorted(
-            {item.file_id for item in value.files} - file_ids
-        )
+        missing_file_ids = sorted({item.file_id for item in value.files} - file_ids)
         if missing_file_ids:
             raise RelatedEntityNotFound("File", missing_file_ids)
 
@@ -124,9 +116,7 @@ class RoomRepository(BaseRepository[Room, RoomCreate, RoomResponse]):
         if not unique_ids:
             return []
 
-        result = await self.session.scalars(
-            select(model).where(model.id.in_(unique_ids))
-        )
+        result = await self.session.scalars(select(model).where(model.id.in_(unique_ids)))
         entities = list(result.all())
         found_ids = {entity.id for entity in entities}
         missing_ids = [item_id for item_id in unique_ids if item_id not in found_ids]

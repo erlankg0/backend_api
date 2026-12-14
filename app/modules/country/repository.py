@@ -10,34 +10,25 @@ class CountryRepository(BaseRepository[Country, CountryCreate, CountryResponse])
         super().__init__(session=session, model=Country)
 
     async def get_by_name(self, *, title: str) -> Country | None:
-        result = await self.session.scalars(
-            select(Country).where(Country.title == title)
-        )
+        result = await self.session.scalars(select(Country).where(Country.title == title))
         return result.one_or_none()
 
     async def get_by_code(self, code: str) -> Country | None:
-        result = await self.session.scalars(
-            select(Country).where(Country.code == code)
-        )
+        result = await self.session.scalars(select(Country).where(Country.code == code))
         return result.one_or_none()
 
     async def list(
-            self,
-            *,
-            offset: int = 0,
-            limit: int = 10,
-            title: str | None = None,
-            code: str | None = None,
-            market_id: str | None = None,
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 10,
+        title: str | None = None,
+        code: str | None = None,
+        market_id: str | None = None,
     ):
-        count_stmt = (
-            select(func.count())
-            .select_from(Country)
-        )
+        count_stmt = select(func.count()).select_from(Country)
 
-        list_stmt = (
-            select(Country)
-        )
+        list_stmt = select(Country)
 
         if title:
             count_stmt = count_stmt.where(Country.title == title)
@@ -52,8 +43,6 @@ class CountryRepository(BaseRepository[Country, CountryCreate, CountryResponse])
 
         total = await self.session.scalar(count_stmt)
 
-        result = await self.session.scalars(
-            list_stmt.offset(offset).limit(limit)
-        )
+        result = await self.session.scalars(list_stmt.offset(offset).limit(limit))
 
         return result.all(), total or 0

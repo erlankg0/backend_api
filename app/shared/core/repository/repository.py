@@ -20,10 +20,10 @@ class BaseRepository(Generic[ModelT, CreateSchemaT, ResponseT]):
         self.model = model
 
     async def list(
-            self,
-            *,
-            offset: int = 0,
-            limit: int = 10,
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 10,
     ) -> tuple[list[ResponseT], int]:
         statement = select(self.model).offset(offset).limit(limit)
         count_statement = select(func.count()).select_from(self.model)
@@ -38,9 +38,7 @@ class BaseRepository(Generic[ModelT, CreateSchemaT, ResponseT]):
     async def get_by_name(self, *, title: str) -> ModelT | None:
         title_column = getattr(self.model, "title", None)
         if title_column is None:
-            raise AttributeError(
-                f"{self.model.__name__} does not have a title column"
-            )
+            raise AttributeError(f"{self.model.__name__} does not have a title column")
 
         statement = select(self.model).where(title_column == title)
         result = await self.session.scalars(statement)
@@ -53,10 +51,10 @@ class BaseRepository(Generic[ModelT, CreateSchemaT, ResponseT]):
         return entity
 
     async def update(
-            self,
-            *,
-            entity: ModelT,
-            values: dict[str, Any],
+        self,
+        *,
+        entity: ModelT,
+        values: dict[str, Any],
     ) -> ResponseT:
         for field, value in values.items():
             setattr(entity, field, value)
