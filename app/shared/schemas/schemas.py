@@ -1,6 +1,7 @@
+from datetime import date
 from typing import Generic, TypeVar, Optional, Annotated
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, StringConstraints, Field
 
 T = TypeVar("T")
 
@@ -19,4 +20,9 @@ ULIDStr = Annotated[
         max_length=26,
         pattern=r"^[0-9A-HJKMNP-TV-Z]{26}$",
     ),
+]
+
+DateType = Annotated[
+    date,
+    Field(description="Date in YYYY-MM-DD format"),
 ]

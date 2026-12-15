@@ -1,0 +1,57 @@
+from fastapi import HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.shared import BaseService, BaseResponse
+from .const import ContractQueryParams
+from .repository import ContractRepository
+from .schemas import ContractCreate
+
+
+class ContractService(BaseService):
+    def __init__(self, session: AsyncSession):
+        super().__init__(session=session)
+        self.contract = ContractRepository(session=session)
+
+    async def get(self, *, _id: str):
+        result = await self.contract.get_by_id(_id=_id)
+        if result is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Contract Not Found")
+        return BaseResponse(
+            data=result
+        )
+
+    async def list(self, *, query: ContractQueryParams):
+        filter_names: list[str] = [
+            "title",
+            "board",
+            "currency",
+            "status"
+        ]
+        page = query.get("page", 1)
+        limit = query.get("limit", 10)
+
+        filters: dict[str, str | None] = {
+            name: query.get(name)
+            for name in filter_names
+        }
+
+        offset = (page - 1) * limit
+
+        contracts, total = await self.contract.list(
+            offset=offset, limit=limit, **filters
+        )
+
+        return BaseResponse(
+            data=contracts,
+            page=page,
+            limit=limit,
+            total=total
+        )
+
+    async def create(self, *, data: ContractCreate):
+        if await self.contract.get_by_name(title=data.title):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already created")
+        result = await self._save(lambda: self.contract.create(value=data))
+        return BaseResponse(
+            data=result
+        )
