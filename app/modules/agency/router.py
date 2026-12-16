@@ -8,7 +8,6 @@ from .dependencies import get_agency_service
 from .schemas import AgencyCreate, AgencyResponse, AgencyUpdate
 from .service import AgencyQuery, AgencyService
 
-
 router = APIRouter(prefix="/agency", tags=["agency"])
 AgencyServiceDep = Annotated[AgencyService, Depends(get_agency_service)]
 
@@ -27,23 +26,23 @@ async def create_agency(data: AgencyCreate, service: AgencyServiceDep):
     response_model=BaseResponse[list[AgencyResponse]],
 )
 async def list_agencies(
-    service: AgencyServiceDep,
-    page: int = Query(default=1, ge=1),
-    limit: int = Query(default=10, ge=1, le=100),
-    code: str | None = None,
-    title: str | None = None,
-    agency_type: AgencyType | None = None,
-    payment_type: PaymentType | None = None,
-    currency: Currency | None = None,
-    operator_id: str | None = None,
-    is_blacklist: bool | None = None,
-    is_active: bool | None = None,
-    is_internet_agency: bool | None = None,
-    apply_call_center: bool | None = None,
-    apply_online: bool | None = None,
-    apply_extra_service: bool | None = None,
-    credit_limit: Decimal | None = None,
-    commission_rate: Decimal | None = None,
+        service: AgencyServiceDep,
+        page: int = Query(default=1, ge=1),
+        limit: int = Query(default=10, ge=1, le=100),
+        code: str | None = None,
+        title: str | None = None,
+        agency_type: AgencyType | None = None,
+        payment_type: PaymentType | None = None,
+        currency: Currency | None = None,
+        operator_id: str | None = None,
+        is_blacklist: bool | None = None,
+        is_active: bool | None = None,
+        is_internet_agency: bool | None = None,
+        apply_call_center: bool | None = None,
+        apply_online: bool | None = None,
+        apply_extra_service: bool | None = None,
+        credit_limit: Decimal | None = None,
+        commission_rate: Decimal | None = None,
 ):
     filters: AgencyQuery = {
         "page": page,
@@ -79,9 +78,9 @@ async def get_agency(agency_id: str, service: AgencyServiceDep):
 
 @router.patch("/{agency_id}", response_model=BaseResponse[AgencyResponse])
 async def update_agency(
-    agency_id: str,
-    data: AgencyUpdate,
-    service: AgencyServiceDep,
+        agency_id: str,
+        data: AgencyUpdate,
+        service: AgencyServiceDep,
 ):
     return await service.update(agency_id=agency_id, data=data)
 

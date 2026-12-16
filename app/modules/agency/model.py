@@ -1,8 +1,9 @@
 from decimal import Decimal
 
-from app.shared import BaseModel, TimestampMixin, Currency, PaymentType, AgencyType
-from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Numeric, Enum, Boolean, UniqueConstraint, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.shared import BaseModel, TimestampMixin, Currency, PaymentType, AgencyType
 
 
 class Agency(BaseModel, TimestampMixin):
