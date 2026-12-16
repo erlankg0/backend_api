@@ -70,3 +70,7 @@ class Contract(BaseModel, TimestampMixin):
         secondary=contract_room,
         back_populates="contracts",
     )
+
+    periods: Mapped[list["ContractPeriod"]] = relationship(
+        back_populates="contract"
+    )

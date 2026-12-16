@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.modules.agency import router as agency_router
 from app.modules.amenity import router as amenity_router
+from app.modules.contarct_period import router as period_router
 from app.modules.contract import router as contract_router
 from app.modules.contract_room import router as contract_room_router
 from app.modules.country import router as country_router
@@ -20,6 +21,7 @@ routers = [
     agency_router,
     amenity_router,
     request_router,
+    period_router,
     contract_router,
     contract_room_router,
     room_router,
