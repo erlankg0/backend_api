@@ -1,15 +1,15 @@
 from typing import Any, Generic, TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel as _BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.shared import BaseResponse
-from app.shared.database.basemodel import BaseModel
+from ...database import BaseModel
+from ...schemas import BaseResponse
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
-ResponseT = TypeVar("ResponseT", bound=BaseModel)
-CreateSchemaT = TypeVar("CreateSchemaT", bound=BaseModel)
+ResponseT = TypeVar("ResponseT", bound=_BaseModel)
+CreateSchemaT = TypeVar("CreateSchemaT", bound=_BaseModel)
 
 
 class BaseRepository(Generic[ModelT, CreateSchemaT, ResponseT]):
@@ -20,10 +20,10 @@ class BaseRepository(Generic[ModelT, CreateSchemaT, ResponseT]):
         self.model = model
 
     async def list(
-        self,
-        *,
-        offset: int = 0,
-        limit: int = 10,
+            self,
+            *,
+            offset: int = 0,
+            limit: int = 10,
     ) -> tuple[list[ResponseT], int]:
         statement = select(self.model).offset(offset).limit(limit)
         count_statement = select(func.count()).select_from(self.model)
@@ -42,7 +42,7 @@ class BaseRepository(Generic[ModelT, CreateSchemaT, ResponseT]):
 
         statement = select(self.model).where(title_column == title)
         result = await self.session.scalars(statement)
-        return result.first()
+        return result.one_or_none()
 
     async def create(self, *, value: CreateSchemaT) -> ResponseT:
         entity = self.model(**value.model_dump())
@@ -51,10 +51,10 @@ class BaseRepository(Generic[ModelT, CreateSchemaT, ResponseT]):
         return entity
 
     async def update(
-        self,
-        *,
-        entity: ModelT,
-        values: dict[str, Any],
+            self,
+            *,
+            entity: ModelT,
+            values: dict[str, Any],
     ) -> ResponseT:
         for field, value in values.items():
             setattr(entity, field, value)
