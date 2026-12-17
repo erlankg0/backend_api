@@ -21,21 +21,23 @@ class ContractService(BaseService):
         )
 
     async def list(self, *, query: ContractQueryParams):
-        filter_names: list[str] = [
-            "title",
-            "board",
-            "currency",
-            "status"
-        ]
         page = query.get("page", 1)
         limit = query.get("limit", 10)
 
-        filters: dict[str, str | None] = {
-            name: query.get(name)
-            for name in filter_names
+        offset = (page - 1) * limit
+
+        filters = {
+            "title": query.get("title"),
+            "adults": query.get("board"),
+            "children": query.get("currency"),
+            "babies": query.get("status"),
         }
 
-        offset = (page - 1) * limit
+        filters = {
+            key: value
+            for key, value in filters.items()
+            if value is not None
+        }
 
         contracts, total = await self.contract.list(
             offset=offset, limit=limit, **filters
