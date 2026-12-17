@@ -42,4 +42,7 @@ class OccupancyRepository(BaseRepository[Occupancy, OccupancyCreate, OccupancyRe
         total = await self.session.scalar(count_statement)
         return result.all(), total or 0
 
-
+    async def get_by_id(self, *, _id: str):
+        statement = select(Occupancy).where(Occupancy.id == _id)
+        result = await self.session.scalars(statement)
+        return result.one_or_none()
