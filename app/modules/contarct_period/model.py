@@ -23,6 +23,10 @@ class ContractPeriod(BaseModel, TimestampMixin):
         back_populates="periods"
     )
 
+    prices: Mapped[list["ContractPrice"]] = relationship(
+        back_populates="period"
+    )
+
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
 
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
