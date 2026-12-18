@@ -9,6 +9,7 @@ from app.modules.country import router as country_router
 from app.modules.email.router import router as emails_router
 from app.modules.hotel.router import router as hotel_router
 from app.modules.market import router as market_router
+from app.modules.occupancy import router as occupancy_router
 from app.modules.operator.router import router as operator_router
 from app.modules.phone.router import router as phone_router
 from app.modules.request.router import router as request_router
@@ -31,7 +32,8 @@ routers = [
     hotel_router,
     operator_router,
     phone_router,
-    users_router
+    users_router,
+    occupancy_router
 ]
 
 for router in routers:
