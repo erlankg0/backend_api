@@ -3,6 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
+from app.config import settings
 from app.modules.users.dependencies import get_user_service
 from app.modules.users.model import Role, User
 from app.modules.users.schemas import (
@@ -16,7 +17,7 @@ from app.modules.users.schemas import (
 )
 from app.modules.users.security import get_current_admin, get_current_user
 from app.modules.users.service import UserService
-from app.config import settings
+
 
 router = APIRouter(prefix="/users", tags=["users"])
 auth_router = APIRouter(prefix="/auth", tags=["auth"])
@@ -60,6 +61,11 @@ async def login(data: UserLogin, service: UserServiceDep, response: Response):
         expires_in=token_data.expires_in,
         user=token_data.user,
     )
+
+
+@auth_router.get("/me", response_model=UserResponse)
+async def get_me(current_user: CurrentUserDep):
+    return UserResponse.model_validate(current_user)
 
 
 @auth_router.post("/logout-all", status_code=status.HTTP_204_NO_CONTENT)
