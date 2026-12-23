@@ -1,14 +1,26 @@
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware import Middleware
 
 from .api import api_router, auth_router
 
+
 app = FastAPI(
     title="Utopia PMS API",
-    version="0.0.1"
+    version="0.0.1",
+    middleware=[
+        Middleware(
+            CORSMiddleware,
+            allow_origins=["http://localhost:3000"],
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
+    ],
 )
 
 BASE_DIR = Path(__file__).resolve().parent
