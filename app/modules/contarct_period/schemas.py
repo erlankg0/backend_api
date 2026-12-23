@@ -1,4 +1,5 @@
 from pydantic import BaseModel, ConfigDict, Field
+
 from app.shared import ULIDStr, DateType
 
 
@@ -16,11 +17,13 @@ class ContractPeriodCreate(BaseModel):
     contract_id: ULIDStr
 
     start_date: DateType
-    end_data: DateType
+    end_date: DateType
 
 
 class ContractPeriodResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: ULIDStr
     title: str
     start_date: DateType
-    end_data: DateType
+    end_date: DateType

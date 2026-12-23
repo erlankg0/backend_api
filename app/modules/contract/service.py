@@ -28,9 +28,11 @@ class ContractService(BaseService):
 
         filters = {
             "title": query.get("title"),
-            "adults": query.get("board"),
-            "children": query.get("currency"),
-            "babies": query.get("status"),
+            "agency_id": query.get("agency_id"),
+            "hotel_id": query.get("hotel_id"),
+            "board": query.get("board"),
+            "currency": query.get("currency"),
+            "status": query.get("status"),
         }
 
         filters = {

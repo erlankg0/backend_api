@@ -55,6 +55,8 @@ class MarketUpdate(BaseModel):
 
 
 class MarketResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: ULIDStr
     title: str | None
     code: str | None

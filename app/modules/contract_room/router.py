@@ -37,7 +37,7 @@ async def get_all(
         query={
             "limit": limit,
             "title": title,
-            "_id": room_id,
+            "room_id": room_id,
             "page": page,
             "code": code,
         }

@@ -1,7 +1,8 @@
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.shared import BaseRepository
+from app.shared import BaseRepository, Currency
+
 from .enum import ContractStatus, BoardType
 from .model import Contract
 from .schemas import ContractCreate, ContractResponse
@@ -34,7 +35,8 @@ class ContractRepository(BaseRepository[Contract, ContractCreate, ContractRespon
             hotel_id: str | None = None,
             title: str | None = None,
             status: ContractStatus | None = None,
-            board: BoardType | None = None
+            board: BoardType | None = None,
+            currency: Currency | None = None,
     ):
         filters = [
             expression
@@ -43,7 +45,8 @@ class ContractRepository(BaseRepository[Contract, ContractCreate, ContractRespon
                 (agency_id, Contract.agency_id == agency_id),
                 (hotel_id, Contract.hotel_id == hotel_id),
                 (status, Contract.status == status),
-                (board, Contract.board_type == board)
+                (board, Contract.board_type == board),
+                (currency, Contract.currency == currency),
             )
             if value is not None and expression is not None
         ]
@@ -52,6 +55,7 @@ class ContractRepository(BaseRepository[Contract, ContractCreate, ContractRespon
         count_stmt = select(func.count()).select_from(Contract)
 
         if filters:
+            count_stmt = count_stmt.where(*filters)
             query = query.where(*filters)
 
         result = await self.session.scalars(query)

@@ -1,4 +1,5 @@
 from fastapi import HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.shared import BaseService, BaseResponse, QueryParams
@@ -15,13 +16,21 @@ class MarketService(BaseService):
 
     def __init__(self, session: AsyncSession):
         super().__init__(session)
+        self.market = MarketRepository(session)
 
     async def create(self, *, data: MarketCreate):
         if await self.market.get_by_name(title=data.title):
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already existing")
         if await self.market.get_by_code(code=data.code):
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already existing")
-        result = await self._save(lambda: self.market.create(value=data))
+        try:
+            result = await self._save(lambda: self.market.create(value=data))
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=str(exc),
+            ) from exc
+        result = await self.market.get(_id=result.id)
         return BaseResponse(data=result)
 
     async def remove(self, *, _id: str):
@@ -31,7 +40,7 @@ class MarketService(BaseService):
         try:
             await self.market.delete(entity=market)
             await self.session.commit()
-        except IndentationError as ext:
+        except IntegrityError as ext:
             await self.session.rollback()
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT, detail="Market could not be deleted"
@@ -56,4 +65,6 @@ class MarketService(BaseService):
 
     async def get(self, *, _id: str):
         result = await self.market.get(_id=_id)
+        if result is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Market not found")
         return BaseResponse(data=result)

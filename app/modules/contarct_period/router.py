@@ -21,7 +21,7 @@ async def create(data: ContractPeriodCreate, service: AgencyServiceDep):
 
 
 @router.get(
-    "/{contract_id}",
+    "/contract/{contract_id}",
     response_model=BaseResponse[list[ContractPeriodResponse]],
 )
 async def list(
@@ -29,8 +29,3 @@ async def list(
         contract_id: str
 ):
     return await service.get_periods(contract_id=contract_id)
-
-
-@router.get("/{_id}", response_model=BaseResponse[ContractPeriodResponse])
-async def get(_id: str, service: AgencyServiceDep):
-    return await service.get(_id=_id)

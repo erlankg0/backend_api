@@ -26,7 +26,7 @@ class ContractCreate(BaseModel):
 
     board_type: BoardType = Field(
         description="BoardType",
-        default=BoardType.UAI
+        default=BoardType.AI
     )
 
     status: ContractStatus = Field(
@@ -49,7 +49,10 @@ class ContractCreate(BaseModel):
 
 
 class ContractResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: ULIDStr
+    title: str
     hotel_id: ULIDStr
     agency_id: ULIDStr
     board_type: BoardType

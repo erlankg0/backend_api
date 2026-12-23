@@ -1,5 +1,6 @@
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.shared import BaseRepository
 from .model import ContractRoom
@@ -15,11 +16,19 @@ class ContractRoomRepository(
         super().__init__(session=session, model=ContractRoom)
 
     async def get_by_id(self, *, _id: str):
-        result = await self.session.scalars(select(ContractRoom).where(ContractRoom.id == _id))
+        result = await self.session.scalars(
+            select(ContractRoom)
+            .options(selectinload(ContractRoom.room))
+            .where(ContractRoom.id == _id)
+        )
         return result.first()
 
     async def get_by_code(self, *, code: str):
-        result = await self.session.scalars(select(ContractRoom).where(ContractRoom.code == code))
+        result = await self.session.scalars(
+            select(ContractRoom)
+            .options(selectinload(ContractRoom.room))
+            .where(ContractRoom.code == code)
+        )
 
         return result.first()
 
@@ -38,12 +47,17 @@ class ContractRoomRepository(
             filters.append(ContractRoom.title.ilike(f"%{title}%"))
 
         if code is not None:
-            filters.append(ContractRoom.code.ilike(f"%${code}%"))
+            filters.append(ContractRoom.code.ilike(f"%{code}%"))
 
         if room_id is not None:
             filters.append(ContractRoom.room_id == room_id)
 
-        query = select(ContractRoom).offset(offset=offset).limit(limit=limit)
+        query = (
+            select(ContractRoom)
+            .options(selectinload(ContractRoom.room))
+            .offset(offset=offset)
+            .limit(limit=limit)
+        )
         count_stmt = select(func.count()).select_from(ContractRoom)
         if filters:
             query = query.where(*filters)

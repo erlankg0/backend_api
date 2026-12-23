@@ -28,6 +28,8 @@ class CountryCreate(BaseModel):
 
 
 class CountryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: ULIDStr
     title: str
     code: str

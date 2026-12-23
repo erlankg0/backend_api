@@ -31,7 +31,7 @@ class ContractRoom(BaseModel, TimestampMixin):
         back_populates="contract_rooms",
     )
 
-    prices: Mapped[list["ContractRoom"]] = relationship(
+    prices: Mapped[list["ContractPrice"]] = relationship(
         back_populates="contract_room"
     )
     occupancy_rules: Mapped[list["OccupancyRule"]] = relationship(

@@ -7,7 +7,7 @@ from .schemas import ContractPeriodCreate
 
 
 class ContractPeriodService(BaseService):
-    def __init__(self, session=AsyncSession):
+    def __init__(self, session: AsyncSession):
         super().__init__(session=session)
         self.period = ContractPeriodRepository(session=session)
 

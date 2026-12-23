@@ -15,6 +15,7 @@ class Occupancy(BaseModel, TimestampMixin):
     rule_items: Mapped[list["OccupancyRuleItem"]] = relationship(
         back_populates="occupancy",
     )
+    prices: Mapped[list["ContractPrice"]] = relationship(back_populates="occupancy")
 
     __table_args__ = (
         CheckConstraint("adults >= 1", name="check_occupancy_adults"),

@@ -32,6 +32,7 @@ async def list(
         limit: int = Query(default=10, ge=1, le=100),
         agency_id: str | None = None,
         hotel_id: str | None = None,
+        title: str | None = None,
         board: BoardType | None = None,
         currency: Currency | None = None,
         status: ContractStatus | None = None
@@ -41,6 +42,7 @@ async def list(
         "limit": limit,
         "agency_id": agency_id,
         "hotel_id": hotel_id,
+        "title": title,
         "board": board,
         "currency": currency,
         "status": status,

@@ -44,7 +44,7 @@ async def get_one(
 
 
 @router.delete("/{_id}", status_code=status.HTTP_200_OK)
-async def get_one(
+async def delete_one(
     _id: str,
     service: ServiceDep,
 ):

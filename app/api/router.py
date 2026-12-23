@@ -4,12 +4,16 @@ from app.modules.agency import router as agency_router
 from app.modules.amenity import router as amenity_router
 from app.modules.contarct_period import router as period_router
 from app.modules.contract import router as contract_router
+from app.modules.contract_price.model import ContractPrice  # noqa: F401
+from app.modules.contract_rate.model import ContractRate  # noqa: F401
 from app.modules.contract_room import router as contract_room_router
 from app.modules.country import router as country_router
 from app.modules.email.router import router as emails_router
 from app.modules.hotel.router import router as hotel_router
 from app.modules.market import router as market_router
 from app.modules.occupancy import router as occupancy_router
+from app.modules.occupancy_rule.model import OccupancyRule  # noqa: F401
+from app.modules.occupancy_rule.model_rule_item import OccupancyRuleItem  # noqa: F401
 from app.modules.operator.router import router as operator_router
 from app.modules.phone.router import router as phone_router
 from app.modules.request.router import router as request_router
