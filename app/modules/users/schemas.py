@@ -3,7 +3,6 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.modules.users.model import Role
-from typing import Optional
 
 
 class UserBase(BaseModel):
@@ -20,9 +19,9 @@ class UserBase(BaseModel):
         description="Логин должен содержать минимум 6 символов",
     )
 
-    firstName: Optional[str] = Field(default=None, alias="firstName")
-    lastName: Optional[str] = Field(default=None, alias="lastName")
-    avatar: Optional[str] = None
+    firstName: str | None = Field(default=None, alias="firstName")
+    lastName: str | None = Field(default=None, alias="lastName")
+    avatar: str | None = None
 
 
 class UserLogin(BaseModel):
@@ -59,24 +58,40 @@ class UserUpdate(BaseModel):
         validate_by_alias=True,
     )
 
-    email: Optional[EmailStr] = Field(
+    email: EmailStr | None = Field(
+        default=None,
         description="Email пользователя",
         examples=["user@gmail.com"],
     )
 
-    firstName: Optional[str] = Field(default=None, alias="firstName")
-    lastname: Optional[str] = Field(default=None, alias="lastName")
-    username: Optional[str] = Field(default=None, min_length=6, max_length=50)
-    avatar: Optional[str] = None
+    firstName: str | None = Field(default=None, alias="firstName")
+    lastName: str | None = Field(default=None, alias="lastName")
+    username: str | None = Field(default=None, min_length=6, max_length=50)
+    avatar: str | None = None
 
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True, validate_by_name=True, validate_by_alias=True)
+
     id: str
-    email: Optional[EmailStr] = None
-    username: Optional[str] = None
-    first_name: Optional[str] = Field(default=None, alias="firstName")
-    last_name: Optional[str] = Field(default=None, alias="lastName")
-    avatar: Optional[str] = None
+    email: EmailStr | None = None
+    username: str | None = None
+    first_name: str | None = Field(default=None, alias="firstName")
+    last_name: str | None = Field(default=None, alias="lastName")
+    avatar: str | None = None
     provider: str
     role: Role
     created_at: datetime = Field(alias="createdAt")
+
+
+class AuthTokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+    user: UserResponse
+
+
+class AuthLoginResponse(BaseModel):
+    csrf_token: str
+    expires_in: int
+    user: UserResponse

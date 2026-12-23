@@ -1,7 +1,7 @@
 import enum
 from typing import Optional
 
-from sqlalchemy import Enum, String
+from sqlalchemy import Enum, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.shared import BaseModel, TimestampMixin
@@ -27,6 +27,13 @@ class User(BaseModel, TimestampMixin):
     provider: Mapped[str] = mapped_column(String, default="local", nullable=False)
 
     role: Mapped[Role] = mapped_column(Enum(Role, name="Role"), default=Role.USER, nullable=False)
+
+    token_version: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        server_default=text("0"),
+        nullable=False,
+    )
 
     avatar: Mapped[Optional[str]] = mapped_column(String, nullable=True)
 

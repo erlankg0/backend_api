@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.modules.agency import router as agency_router
 from app.modules.amenity import router as amenity_router
@@ -18,9 +18,10 @@ from app.modules.operator.router import router as operator_router
 from app.modules.phone.router import router as phone_router
 from app.modules.request.router import router as request_router
 from app.modules.room.router import router as room_router
-from app.modules.users import router as users_router
+from app.modules.users import auth_router, router as users_router
+from app.modules.users.security import get_current_user
 
-api_router = APIRouter(prefix="/api/v1")
+api_router = APIRouter(prefix="/api/v1", dependencies=[Depends(get_current_user)])
 
 routers = [
     agency_router,

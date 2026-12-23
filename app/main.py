@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import api_router
+from .api import api_router, auth_router
 
 app = FastAPI(
     title="Utopia PMS API",
@@ -21,3 +21,4 @@ async def root():
 
 
 app.include_router(api_router)
+app.include_router(auth_router, prefix="/api/v1")
