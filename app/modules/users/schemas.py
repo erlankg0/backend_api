@@ -86,7 +86,7 @@ class UserResponse(BaseModel):
 
 class AuthTokenResponse(BaseModel):
     access_token: str
-    token_type: str = "bearer"
+    refresh_token: str
     expires_in: int
     user: UserResponse
 
@@ -94,4 +94,14 @@ class AuthTokenResponse(BaseModel):
 class AuthLoginResponse(BaseModel):
     csrf_token: str
     expires_in: int
-    user: UserResponse
+    data: UserResponse
+
+
+class UserEnvelope(BaseModel):
+    data: UserResponse
+
+
+class AuthRefreshResponse(BaseModel):
+    message: str
+    csrf_token: str
+    expires_in: int

@@ -18,8 +18,9 @@ from app.modules.operator.router import router as operator_router
 from app.modules.phone.router import router as phone_router
 from app.modules.request.router import router as request_router
 from app.modules.room.router import router as room_router
-from app.modules.users import auth_router, router as users_router
+from app.modules.users import auth_router as auth_router, router as users_router
 from app.modules.users.security import get_current_user
+
 
 api_router = APIRouter(prefix="/api/v1", dependencies=[Depends(get_current_user)])
 

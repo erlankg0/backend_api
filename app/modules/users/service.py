@@ -1,17 +1,28 @@
+import hashlib
+import secrets
+from datetime import UTC, datetime, timedelta
+
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError, VerifyMismatchError
 from fastapi import HTTPException
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config import settings
+from app.modules.token.model import Token
 
 from .repository import UserRepository
 from .schemas import AuthTokenResponse, UserCreate, UserResponse, UserUpdate
 from .security import create_access_token
-from app.modules.token.model import Token
+
 
 password_hasher = PasswordHasher()
 dummy_password_hash = password_hasher.hash("invalid-login-timing-protection")
+
+
+def _hash_refresh_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 class UserService:
@@ -49,22 +60,91 @@ class UserService:
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
-        token, expires_in = create_access_token(
+        access_token, expires_in = create_access_token(
             user_id=user.id,
             token_version=user.token_version,
         )
+        refresh_token = secrets.token_urlsafe(48)
+        self.session.add(
+            Token(
+                token_hash=_hash_refresh_token(refresh_token),
+                expires_at=datetime.now(UTC)
+                + timedelta(days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS),
+                user_id=user.id,
+            )
+        )
+        await self.session.commit()
         return AuthTokenResponse(
-            access_token=token,
+            access_token=access_token,
+            refresh_token=refresh_token,
             expires_in=expires_in,
             user=UserResponse.model_validate(user),
         )
+
+    async def refresh(self, *, refresh_token: str) -> AuthTokenResponse:
+        stored_token = await self.session.scalar(
+            select(Token)
+            .where(Token.token_hash == _hash_refresh_token(refresh_token))
+            .with_for_update()
+        )
+        now = datetime.now(UTC)
+        if stored_token is None or stored_token.expires_at <= now:
+            if stored_token is not None:
+                await self.session.delete(stored_token)
+                await self.session.commit()
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid or expired refresh token",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+        user = await self.users.get_by_id(stored_token.user_id)
+        if user is None:
+            await self.session.delete(stored_token)
+            await self.session.commit()
+            raise HTTPException(status_code=401, detail="User no longer exists")
+
+        await self.session.delete(stored_token)
+        new_refresh_token = secrets.token_urlsafe(48)
+        self.session.add(
+            Token(
+                token_hash=_hash_refresh_token(new_refresh_token),
+                expires_at=now + timedelta(days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS),
+                user_id=user.id,
+            )
+        )
+        access_token, expires_in = create_access_token(
+            user_id=user.id,
+            token_version=user.token_version,
+        )
+        await self.session.commit()
+        return AuthTokenResponse(
+            access_token=access_token,
+            refresh_token=new_refresh_token,
+            expires_in=expires_in,
+            user=UserResponse.model_validate(user),
+        )
+
+    async def logout_by_refresh_token(self, *, refresh_token: str) -> None:
+        stored_token = await self.session.scalar(
+            select(Token)
+            .where(Token.token_hash == _hash_refresh_token(refresh_token))
+            .with_for_update()
+        )
+        if stored_token is None:
+            return
+        user = await self.users.get_by_id(stored_token.user_id)
+        if user is not None:
+            user.token_version += 1
+            await self.session.execute(delete(Token).where(Token.user_id == user.id))
+        await self.session.commit()
 
     async def logout_all(self, *, user_id: str) -> None:
         user = await self.users.get_by_id(user_id)
         if user is None:
             raise HTTPException(status_code=401, detail="User no longer exists")
         user.token_version += 1
-        await self.session.execute(delete(Token).where(Token.userId == user_id))
+        await self.session.execute(delete(Token).where(Token.user_id == user_id))
         await self.session.commit()
 
     async def list(self, *, offset: int = 0, limit: int = 100):
